@@ -15,4 +15,6 @@ enum Ability
     case HandleFaults;
     case ViewReports;
     case ViewAllReservations;
+    /** Rezerwowanie wózków i kontrola przed jazdą: praca na hali, nie kierowanie. */
+    case BookForklift;
 }

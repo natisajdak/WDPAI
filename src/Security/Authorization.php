@@ -26,6 +26,7 @@ final class Authorization
             Ability::HandleFaults,
             Ability::ViewReports,
             Ability::ViewAllReservations => $user->hasRole(Role::Admin),
+            Ability::BookForklift => $user->hasRole(Role::Operator),
         };
     }
 
