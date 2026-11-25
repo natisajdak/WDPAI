@@ -560,7 +560,7 @@ Tych rzeczy nie da się porządnie dorobić na końcu, więc obowiązują od poc
 ## 9. To-do: etapy budowy
 
 ### Etap 0: Organizacja
-- [x] Utworzyć repozytorium GitHub z gałęzią `main` (TPrzeg/cargo) `[K7]`
+- [x] Utworzyć repozytorium GitHub z gałęzią `main` (natisajdak/WDPAI) `[K7]`
 - [ ] Włączyć branch protection dla `main` (wymagany PR) `[K7]`
 - [x] Dodać `.gitignore`, `.editorconfig`, `.env.example`, szkielet `README.md` z sekcjami z wymagań `[K1]` `[K35]`
 - [x] Dodać szablon PR i ustalić konwencję commitów `[K7]`
@@ -619,12 +619,12 @@ Tych rzeczy nie da się porządnie dorobić na końcu, więc obowiązują od poc
 - [x] Sprawdzenie ręczne: `curl` na `/admin/users` jako operator daje 403, bez sesji daje 302/401
 
 ### Etap 5: Wózki `[K8]` `[K4]` `[K26]`
-- [ ] Encje `Forklift`, `ForkliftModel`, `Warehouse` i enumy `ForkliftStatus`, `FuelType`
-- [ ] `ForkliftRepositoryInterface` + `PgForkliftRepository`: lista z filtrami z `v_forklift_overview` (JOIN z modelem i magazynem), paginacja, `findById`
-- [ ] `ForkliftController::index`: filtry z query params, walidacja (nieznany status daje 400 albo jest ignorowany, do ustalenia), zachowanie filtrów w linkach paginacji
-- [ ] `ForkliftController::show`: `IdParam`, 404 dla nieistniejącego wózka
-- [ ] Widoki: lista (karty na mobile, tabela na desktopie), szczegóły, partial `forklift-card`, `status-badge`
-- [ ] Dashboard dla operatora i admina
+- [x] Model do odczytu `ForkliftOverview` (z widoku `v_forklift_overview`), encje `Warehouse`, `TechnicalInspection`, enumy `ForkliftStatus`, `FuelType`. Encja `Forklift` do edycji dojdzie w etapie 9
+- [x] `ForkliftRepositoryInterface` + `PgForkliftRepository`: lista z filtrami, paginacją i sortowaniem z białej listy, wyszukiwanie `ILIKE` z escapowaniem `%` i `_`
+- [x] `ForkliftFilter::fromQuery()`: niepoprawna wartość dowolnego filtra daje **400** (`error.invalid_filter`). Bez filtra statusu wycofane wózki są ukryte
+- [x] `ForkliftController::show`: `IdParam` (400), 404 dla nieistniejącego wózka, historia badań UDT
+- [x] Widoki: lista kart z filtrami i paginacją zachowującą filtry, szczegóły, partiale `forklift-card`, `forklift-badges`, `pagination`, `components/form/select`
+- [x] Pulpit kierownika (liczby floty, UDT wygasłe lub wygasające w 30 dni, wózki wyłączone) i operatora (wózki dostępne od ręki)
 
 ### Etap 6: Rezerwacje + Fetch `[K8]` `[K14]` `[K15]` `[K25]`
 - [ ] `TimeRange` (value object): `overlaps()`, `durationMinutes()`, walidacja `end > start`

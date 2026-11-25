@@ -251,7 +251,9 @@ Nieistniejąca ścieżka zwraca **404**. Istniejąca ścieżka z inną metodą z
 | GET, POST | `/forgot-password` | `PasswordResetController` | gość | Wysłanie linku do resetu hasła (zawsze ta sama odpowiedź) |
 | GET, POST | `/reset-password?token=…` | `PasswordResetController` | gość | Ustawienie nowego hasła jednorazowym tokenem |
 | POST | `/logout` | `AuthController::logout` | zalogowany | Wylogowanie (wymaga CSRF) |
-| GET | `/dashboard` | `DashboardController::index` | zalogowany | Pulpit |
+| GET | `/dashboard` | `DashboardController::index` | zalogowany | Pulpit: kierownik widzi stan floty, operator wózki dostępne od ręki |
+| GET | `/forklifts?status=&warehouse=&fuel=&min_load=&q=&sort=&page=` | `ForkliftController::index` | zalogowany | Lista wózków z filtrami (**query params**). Niepoprawna wartość filtra daje 400 |
+| GET | `/forklifts/{id}` | `ForkliftController::show` | zalogowany | Szczegóły wózka i historia UDT (**path param**: `abc`, `0`, `007` dają 400, nieistniejące id 404) |
 | GET | `/api/me` | `Api\MeController::show` | zalogowany | Dane zalogowanego użytkownika (JSON). Bez sesji zwraca 401 |
 | GET | `/admin/users` | `Admin\UserAdminController::index` | ADMIN | Lista kont. Operator dostaje 403 |
 
@@ -399,6 +401,8 @@ docker compose exec app composer lint
 | `AuthServiceTest` | Poprawne logowanie, złe hasło, nieznany e-mail, konto nieaktywne, konto bez hasła, blokada po 5 próbach, regeneracja sesji i tokenu CSRF, utrata dostępu po dezaktywacji |
 | `PasswordResetServiceTest` | Link w języku odbiorcy, w bazie tylko hash tokenu, token jednorazowy i wygasający, nowy link unieważnia stary, błąd SMTP nie ujawnia informacji |
 | `AuthorizationTest`, `AccessMiddlewareTest` | Uprawnienia ról, 302 lub 401 dla gościa, 403 dla złej roli, `Cache-Control: no-store` |
+| `ForkliftFilterTest` | Parsowanie filtrów z adresu, odrzucanie niepoprawnych wartości (w tym próby wstrzyknięcia w sortowanie), escapowanie `%` i `_` |
+| `PageTest`, `ForkliftOverviewTest` | Paginacja oraz reguły „czy wózek można rezerwować” i „czy UDT wkrótce wygasa” |
 
 ## Logowanie, sesja i role
 
