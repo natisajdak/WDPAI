@@ -20,21 +20,21 @@ final class AuthorizationTest extends TestCase
         $this->authorization = new Authorization();
     }
 
-    public function testAdminHasAllAbilities(): void
+    public function testAdminHasAllManagementAbilitiesButDoesNotBook(): void
     {
         $admin = TestUsers::make(role: Role::Admin);
 
         foreach (Ability::cases() as $ability) {
-            self::assertTrue($this->authorization->can($admin, $ability), $ability->name);
+            self::assertSame($ability !== Ability::BookForklift, $this->authorization->can($admin, $ability), $ability->name);
         }
     }
 
-    public function testOperatorHasNoAdminAbilities(): void
+    public function testOperatorCanOnlyBook(): void
     {
         $operator = TestUsers::make(role: Role::Operator);
 
         foreach (Ability::cases() as $ability) {
-            self::assertFalse($this->authorization->can($operator, $ability), $ability->name);
+            self::assertSame($ability === Ability::BookForklift, $this->authorization->can($operator, $ability), $ability->name);
         }
     }
 
