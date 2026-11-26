@@ -254,6 +254,10 @@ Nieistniejąca ścieżka zwraca **404**. Istniejąca ścieżka z inną metodą z
 | GET | `/dashboard` | `DashboardController::index` | zalogowany | Pulpit: kierownik widzi stan floty, operator wózki dostępne od ręki |
 | GET | `/forklifts?status=&warehouse=&fuel=&min_load=&q=&sort=&page=` | `ForkliftController::index` | zalogowany | Lista wózków z filtrami (**query params**). Niepoprawna wartość filtra daje 400 |
 | GET | `/forklifts/{id}` | `ForkliftController::show` | zalogowany | Szczegóły wózka i historia UDT (**path param**: `abc`, `0`, `007` dają 400, nieistniejące id 404) |
+| GET | `/reservations?scope=upcoming\|history\|cancelled` | `ReservationController::index` | zalogowany | Rezerwacje: operator widzi swoje, kierownik wszystkie |
+| POST | `/reservations/{id}/cancel` | `ReservationController::cancel` | właściciel lub ADMIN | Anulowanie przed rozpoczęciem. Cudza rezerwacja daje 403 |
+| GET | `/api/forklifts/{id}/availability?date=YYYY-MM-DD` | `Api\AvailabilityController::show` | zalogowany | **Fetch GET**: zajęte godziny wózka w danym dniu (JSON) |
+| POST | `/api/reservations` | `Api\ReservationApiController::store` | OPERATOR | **Fetch POST**: rezerwacja (JSON). 201, 403 dla kierownika, 404, 409 przy konflikcie, 422 przy błędnych danych |
 | GET | `/api/me` | `Api\MeController::show` | zalogowany | Dane zalogowanego użytkownika (JSON). Bez sesji zwraca 401 |
 | GET | `/admin/users` | `Admin\UserAdminController::index` | ADMIN | Lista kont. Operator dostaje 403 |
 
@@ -403,6 +407,42 @@ docker compose exec app composer lint
 | `AuthorizationTest`, `AccessMiddlewareTest` | Uprawnienia ról, 302 lub 401 dla gościa, 403 dla złej roli, `Cache-Control: no-store` |
 | `ForkliftFilterTest` | Parsowanie filtrów z adresu, odrzucanie niepoprawnych wartości (w tym próby wstrzyknięcia w sortowanie), escapowanie `%` i `_` |
 | `PageTest`, `ForkliftOverviewTest` | Paginacja oraz reguły „czy wózek można rezerwować” i „czy UDT wkrótce wygasa” |
+| `TimeRangeTest`, `ReservationPolicyTest` | Nakładanie przedziałów (styk nie jest kolizją), przycinanie do doby, reguły terminu rezerwacji |
+| `ReservationServiceTest` | Rezerwacja w transakcji z blokadą wózka, konflikt terminu, wózek wyłączony, UDT wygasające przed końcem, operator na dwóch wózkach naraz, anulowanie przez właściciela, obcego operatora i kierownika |
+
+## Rezerwacje i Fetch API
+
+Główny proces aplikacji. Operator wybiera wózek i dzień, widzi zajęte godziny, a rezerwację zakłada bez przeładowania strony.
+
+```mermaid
+sequenceDiagram
+    participant P as Przeglądarka (reservation-form.js)
+    participant C as ReservationApiController
+    participant S as ReservationService
+    participant DB as PostgreSQL
+    P->>C: POST /api/reservations (JSON + X-CSRF-Token)
+    C->>C: walidacja pól (422)
+    C->>S: create(user, forklift, start, end)
+    S->>S: ReservationPolicy: 30 min – 12 h, nie w przeszłości, maks. 14 dni (422)
+    S->>DB: BEGIN
+    S->>DB: SELECT … FROM forklifts WHERE id = :id FOR UPDATE
+    S->>DB: SELECT fn_forklift_is_available(:id, :from, :to)
+    S->>DB: kolizja operatora (R5)
+    S->>DB: INSERT INTO reservations … RETURNING id
+    S->>DB: COMMIT
+    C-->>P: 201 JSON albo 409 z powodem odmowy
+    P->>P: komunikat w aria-live, zdarzenie availability:refresh
+    P->>C: GET /api/forklifts/{id}/availability?date=… (oś odświeżona)
+```
+
+| Mechanizm | Gdzie |
+|---|---|
+| Reguły terminu (R4) | [ReservationPolicy](src/Domain/Policy/ReservationPolicy.php) |
+| Transakcja z blokadą wiersza i funkcją SQL | [ReservationService::create()](src/Service/ReservationService.php), [PgReservationRepository](src/Repository/Pg/PgReservationRepository.php) |
+| Ochrona przed wyścigiem | ograniczenia `EXCLUDE` w bazie. Błąd `23P01` jest zamieniany na 409 |
+| Fetch GET i POST | [api.js](public/assets/js/modules/api.js), [availability.js](public/assets/js/modules/availability.js), [reservation-form.js](public/assets/js/modules/reservation-form.js) |
+| Walidacja w przeglądarce i błędy pól | [form-validation.js](public/assets/js/modules/form-validation.js) |
+| Teksty JS w PL/EN | [i18n.js](public/assets/js/modules/i18n.js), klucze `js.*` w `lang/` |
 
 ## Logowanie, sesja i role
 

@@ -627,16 +627,18 @@ Tych rzeczy nie da się porządnie dorobić na końcu, więc obowiązują od poc
 - [x] Pulpit kierownika (liczby floty, UDT wygasłe lub wygasające w 30 dni, wózki wyłączone) i operatora (wózki dostępne od ręki)
 
 ### Etap 6: Rezerwacje + Fetch `[K8]` `[K14]` `[K15]` `[K25]`
-- [ ] `TimeRange` (value object): `overlaps()`, `durationMinutes()`, walidacja `end > start`
-- [ ] `ReservationService::create()`: reguły R1–R5 w transakcji, `ReservationConflictException` daje 409
-- [ ] `ReservationService::cancel()`: tylko właściciel i tylko przed startem (R9)
-- [ ] `GET /api/forklifts/{id}/availability?date=`: lista zajętych przedziałów w danym dniu + status wózka + ważność UDT
-- [ ] `POST /api/reservations`: JSON, CSRF w nagłówku, odpowiedzi 201/401/403/409/422
-- [ ] `api.js`: wspólny wrapper (`Accept`/`Content-Type: application/json`, CSRF, parsowanie błędów, rzucanie `ApiError` ze statusem)
-- [ ] `availability.js`: wybór daty, stan ładowania (spinner + `aria-busy`), render osi godzin, obsługa błędu i ponowienie
-- [ ] `reservation.js`: walidacja po stronie klienta (start < koniec, 30 min – 12 h), blokada przycisku podczas wysyłki, komunikat sukcesu lub błędu w `aria-live`, odświeżenie osi bez przeładowania strony
-- [ ] Widok „Moje rezerwacje” z anulowaniem (formularz POST + CSRF)
-- [ ] E-mail z potwierdzeniem rezerwacji (opcjonalny)
+- [x] `TimeRange` (value object): `overlaps()` z semantyką `[)`, `durationMinutes()`, `clipTo()`, walidacja `end > start`
+- [x] `ReservationPolicy`: reguły terminu R4 (przeszłość z 5 min tolerancji, 30 min – 12 h, maks. 14 dni naprzód) → 422 dla konkretnego pola
+- [x] `ReservationService::create()`: transakcja, `SELECT … FOR UPDATE` na wózku, `fn_forklift_is_available()`, R5, dokładny powód odmowy (409), `EXCLUDE` jako ostatnia linia obrony przed wyścigiem
+- [x] `ReservationService::cancel()`: właściciel albo kierownik (cudza rezerwacja daje 403), tylko przed startem
+- [x] `GET /api/forklifts/{id}/availability?date=`: zajęte przedziały dnia przycięte do doby, flaga „moja”, bez danych innych operatorów
+- [x] `POST /api/reservations` (tylko `OPERATOR`): JSON, CSRF w nagłówku, odpowiedzi 201/401/403/404/409/422
+- [x] `api.js`: wspólny wrapper (JSON, CSRF, `ApiError` ze statusem i błędami pól, brak sieci)
+- [x] `availability.js`: wybór dnia, stan ładowania (`aria-busy`, komunikat w `aria-live`), oś (pozycje przez CSSOM ze względu na CSP), lista tekstowa, ponowienie po błędzie, ignorowanie spóźnionych odpowiedzi
+- [x] `reservation-form.js`: walidacja w przeglądarce, blokada przycisku, błędy pól (także 422 z serwera), komunikat sukcesu lub błędu, odświeżenie osi zdarzeniem `availability:refresh`
+- [x] `i18n.js` + `form-validation.js`: teksty JS z katalogów `lang/` (klucze `js.*`), dostępne komunikaty błędów pól
+- [x] Widok „Rezerwacje” z zakładkami (`?scope=upcoming|history|cancelled`, zły zakres daje 400), anulowanie (POST + CSRF), kierownik widzi wszystkie
+- [ ] E-mail z potwierdzeniem rezerwacji (opcjonalny, odłożony)
 
 ### Etap 7: Kontrola przed jazdą `[K8]` `[K25]`
 - [ ] `ChecklistItem` + repozytorium (tylko aktywne, posortowane, etykiety przez `label_key`)
