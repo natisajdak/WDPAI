@@ -1,0 +1,20 @@
+/**
+ * Punkt wejścia JavaScriptu. Każdy element z atrybutem data-module="nazwa" dostaje swój moduł.
+ * Moduły są ładowane tylko na stronach, które ich potrzebują.
+ */
+
+const modules = {
+  availability: () => import('./modules/availability.js'),
+  'reservation-form': () => import('./modules/reservation-form.js'),
+};
+
+document.querySelectorAll('[data-module]').forEach(async (element) => {
+  const loader = modules[element.dataset.module];
+
+  if (!loader) {
+    return;
+  }
+
+  const module = await loader();
+  module.init(element);
+});
