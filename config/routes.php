@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Controller\Admin\UserAdminController;
+use App\Controller\Api\AvailabilityController;
 use App\Controller\Api\MeController;
+use App\Controller\Api\ReservationApiController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
 use App\Controller\ForkliftController;
@@ -11,6 +13,7 @@ use App\Controller\HealthController;
 use App\Controller\HomeController;
 use App\Controller\LocaleController;
 use App\Controller\PasswordResetController;
+use App\Controller\ReservationController;
 use App\Http\Middleware\AuthMiddleware;
 use App\Http\Middleware\GuestMiddleware;
 use App\Http\Middleware\RoleMiddleware;
@@ -37,7 +40,13 @@ return static function (Router $router): void {
         $auth->get('/dashboard', [DashboardController::class, 'index']);
         $auth->get('/forklifts', [ForkliftController::class, 'index']);
         $auth->get('/forklifts/{id}', [ForkliftController::class, 'show']);
+        $auth->get('/reservations', [ReservationController::class, 'index']);
+        $auth->post('/reservations/{id}/cancel', [ReservationController::class, 'cancel']);
+
         $auth->get('/api/me', [MeController::class, 'show']);
+        $auth->get('/api/forklifts/{id}/availability', [AvailabilityController::class, 'show']);
+        // Rezerwuje tylko operator; kierownik dostaje 403 także przy ręcznym wywołaniu API.
+        $auth->post('/api/reservations', [ReservationApiController::class, 'store'], [RoleMiddleware::class . ':OPERATOR']);
 
         // Panel kierownika. Rola jest sprawdzana w backendzie, nie tylko przez ukrycie linków.
         $auth->group('/admin', [RoleMiddleware::class . ':ADMIN'], static function (Router $admin): void {
