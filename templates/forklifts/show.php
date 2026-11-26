@@ -3,6 +3,10 @@
  * @var \App\View\View $this
  * @var \App\Domain\ReadModel\ForkliftOverview $forklift
  * @var list<\App\Domain\Entity\TechnicalInspection> $inspections
+ * @var bool $canBook
+ * @var \DateTimeImmutable $today
+ * @var string $bookingMin
+ * @var string $bookingMax
  */
 ?>
 <article class="forklift-details" aria-labelledby="forklift-title">
@@ -16,6 +20,12 @@
 
     <?php if (!$forklift->isBookable()): ?>
         <div class="alert alert--warning" role="status"><?= $this->t('forklift.not_bookable') ?></div>
+    <?php endif; ?>
+
+    <?= $this->partial('partials/availability', ['forklift' => $forklift, 'today' => $today]) ?>
+
+    <?php if ($canBook): ?>
+        <?= $this->partial('partials/reservation-form', ['forklift' => $forklift, 'min' => $bookingMin, 'max' => $bookingMax]) ?>
     <?php endif; ?>
 
     <section aria-labelledby="specs-title">

@@ -12,6 +12,7 @@
  * @var string|null $autocomplete
  * @var string|null $hintKey
  * @var array<string, string|int>|null $hintParams
+ * @var array<string, string|int>|null $attributes dodatkowe atrybuty pola, np. min, max, step
  */
 
 $type ??= 'text';
@@ -21,6 +22,7 @@ $required ??= false;
 $autocomplete ??= null;
 $hintKey ??= null;
 $hintParams ??= [];
+$attributes ??= [];
 
 $id = 'field-' . $name;
 $describedBy = array_filter([$hintKey !== null ? $id . '-hint' : null, $error !== null ? $id . '-error' : null]);
@@ -44,6 +46,7 @@ $describedBy = array_filter([$hintKey !== null ? $id . '-hint' : null, $error !=
         <?php if ($autocomplete !== null): ?>autocomplete="<?= $this->e($autocomplete) ?>"<?php endif; ?>
         <?php if ($error !== null): ?>aria-invalid="true"<?php endif; ?>
         <?php if ($describedBy !== []): ?>aria-describedby="<?= $this->e(implode(' ', $describedBy)) ?>"<?php endif; ?>
+        <?php foreach ($attributes as $attribute => $attributeValue): ?><?= $this->e($attribute) ?>="<?= $this->e($attributeValue) ?>" <?php endforeach; ?>
     >
 
     <?php if ($error !== null): ?>

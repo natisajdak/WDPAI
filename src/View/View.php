@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\View;
 
 use App\Domain\Entity\User;
+use App\Domain\ValueObject\TimeRange;
 use App\I18n\Translator;
 use App\Security\Ability;
 use App\Security\Authorization;
@@ -154,6 +155,31 @@ final class View
     public function date(?DateTimeInterface $value): string
     {
         return $value === null ? '–' : $this->e($value->format($this->translator->trans('format.date')));
+    }
+
+    /**
+     * Termin rezerwacji: „20.10.2026 08:00–16:00” w obrębie dnia, pełne daty, gdy obejmuje kilka dni.
+     */
+    public function period(TimeRange $period): string
+    {
+        $sameDay = $period->start->format('Y-m-d') === $period->end->format('Y-m-d');
+
+        return $this->dateTime($period->start) . '–' . ($sameDay ? $this->e($period->end->format('H:i')) : $this->dateTime($period->end));
+    }
+
+    /**
+     * Teksty interfejsu potrzebne w JavaScripcie (klucze js.*) jako JSON do bloku <script type="application/json">.
+     * Flagi JSON_HEX_* sprawiają, że w danych nie da się zamknąć znacznika </script>.
+     */
+    public function jsTranslations(): string
+    {
+        $catalog = $this->translator->catalog($this->translator->locale());
+        $messages = array_filter($catalog, static fn (string $key): bool => str_starts_with($key, 'js.'), ARRAY_FILTER_USE_KEY);
+
+        return json_encode(
+            $messages,
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT,
+        );
     }
 
     /**

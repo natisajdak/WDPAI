@@ -24,5 +24,8 @@
     </main>
 
     <?= $this->partial('partials/footer') ?>
+
+    <script type="application/json" id="i18n-data"><?= $this->jsTranslations() ?></script>
+    <script type="module" src="<?= $this->asset('js/main.js') ?>"></script>
 </body>
 </html>
