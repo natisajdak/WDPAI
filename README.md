@@ -256,6 +256,8 @@ Nieistniejąca ścieżka zwraca **404**. Istniejąca ścieżka z inną metodą z
 | GET | `/forklifts/{id}` | `ForkliftController::show` | zalogowany | Szczegóły wózka i historia UDT (**path param**: `abc`, `0`, `007` dają 400, nieistniejące id 404) |
 | GET | `/reservations?scope=upcoming\|history\|cancelled` | `ReservationController::index` | zalogowany | Rezerwacje: operator widzi swoje, kierownik wszystkie |
 | POST | `/reservations/{id}/cancel` | `ReservationController::cancel` | właściciel lub ADMIN | Anulowanie przed rozpoczęciem. Cudza rezerwacja daje 403 |
+| GET | `/reservations/{id}/inspection` | `InspectionController::show` | właściciel lub ADMIN | Checklista kontroli przed jazdą albo jej wynik |
+| POST | `/reservations/{id}/inspection` | `InspectionController::store` | właściciel (OPERATOR) | Zapis kontroli. Usterka z „NIE OK” powstaje w tej samej transakcji |
 | GET | `/api/forklifts/{id}/availability?date=YYYY-MM-DD` | `Api\AvailabilityController::show` | zalogowany | **Fetch GET**: zajęte godziny wózka w danym dniu (JSON) |
 | POST | `/api/reservations` | `Api\ReservationApiController::store` | OPERATOR | **Fetch POST**: rezerwacja (JSON). 201, 403 dla kierownika, 404, 409 przy konflikcie, 422 przy błędnych danych |
 | GET | `/api/me` | `Api\MeController::show` | zalogowany | Dane zalogowanego użytkownika (JSON). Bez sesji zwraca 401 |
@@ -408,6 +410,7 @@ docker compose exec app composer lint
 | `ForkliftFilterTest` | Parsowanie filtrów z adresu, odrzucanie niepoprawnych wartości (w tym próby wstrzyknięcia w sortowanie), escapowanie `%` i `_` |
 | `PageTest`, `ForkliftOverviewTest` | Paginacja oraz reguły „czy wózek można rezerwować” i „czy UDT wkrótce wygasa” |
 | `TimeRangeTest`, `ReservationPolicyTest` | Nakładanie przedziałów (styk nie jest kolizją), przycinanie do doby, reguły terminu rezerwacji |
+| `InspectionPolicyTest`, `InspectionServiceTest` | Okno kontroli (30 min przed startem do końca), usterka CRITICAL lub MEDIUM z kontroli w jednej transakcji, kontrola tylko raz, uprawnienia właściciela i kierownika |
 | `ReservationServiceTest` | Rezerwacja w transakcji z blokadą wózka, konflikt terminu, wózek wyłączony, UDT wygasające przed końcem, operator na dwóch wózkach naraz, anulowanie przez właściciela, obcego operatora i kierownika |
 
 ## Rezerwacje i Fetch API
@@ -443,6 +446,20 @@ sequenceDiagram
 | Fetch GET i POST | [api.js](public/assets/js/modules/api.js), [availability.js](public/assets/js/modules/availability.js), [reservation-form.js](public/assets/js/modules/reservation-form.js) |
 | Walidacja w przeglądarce i błędy pól | [form-validation.js](public/assets/js/modules/form-validation.js) |
 | Teksty JS w PL/EN | [i18n.js](public/assets/js/modules/i18n.js), klucze `js.*` w `lang/` |
+
+## Kontrola przed jazdą
+
+Operator, który zarezerwował wózek, wypełnia checklistę od 30 minut przed startem rezerwacji do jej końca (`/reservations/{id}/inspection`). Przy każdej odpowiedzi „NIE OK” musi opisać problem.
+
+| Wynik | Skutek |
+|---|---|
+| Wszystko OK | Zapis kontroli |
+| „NIE OK” na pozycji niekrytycznej | Kontrola + usterka **MEDIUM** dla kierownika |
+| „NIE OK” na pozycji krytycznej (hamulce, układ kierowniczy, widły, maszt i łańcuchy) | Kontrola + usterka **CRITICAL** → wyzwalacz `trg_faults_critical_after_insert` ustawia wózkowi `OUT_OF_SERVICE` i anuluje jego przyszłe rezerwacje |
+
+Kontrola, odpowiedzi i usterka zapisują się w jednej transakcji ([InspectionService](src/Service/InspectionService.php)). Wynik kontroli nie jest przechowywany, tylko wyliczany z odpowiedzi.
+
+**Demo:** zaloguj się jako `operator@cargo.local`. Na pulpicie przy trwającej rezerwacji WD-01 jest przycisk „Wykonaj kontrolę”. Zaznacz „NIE OK” przy hamulcach: po zapisie WD-01 zmieni status na „Wyłączony z eksploatacji”.
 
 ## Logowanie, sesja i role
 

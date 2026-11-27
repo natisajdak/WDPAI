@@ -641,10 +641,14 @@ Tych rzeczy nie da się porządnie dorobić na końcu, więc obowiązują od poc
 - [ ] E-mail z potwierdzeniem rezerwacji (opcjonalny, odłożony)
 
 ### Etap 7: Kontrola przed jazdą `[K8]` `[K25]`
-- [ ] `ChecklistItem` + repozytorium (tylko aktywne, posortowane, etykiety przez `label_key`)
-- [ ] `InspectionService::submit()`: R6 i R7 w jednej transakcji (kontrola + odpowiedzi + ewentualna usterka)
-- [ ] Widok checklisty: `fieldset`/`legend`, przyciski radio OK / NIE OK, pole komentarza wymagane przy NIE OK (walidacja w JS i w PHP)
-- [ ] Po zapisie: przekierowanie z komunikatem. Przy krytycznym NIE OK: ostrzeżenie, że wózek został wyłączony
+- [x] `ChecklistItem` + `PgChecklistRepository` (tylko aktywne, posortowane, etykiety przez `label_key`)
+- [x] `InspectionPolicy`: okno od 30 minut przed startem do końca aktywnej rezerwacji (R6), powód blokady do wyświetlenia
+- [x] `InspectionService::submit()`: kontrola + odpowiedzi + usterka w jednej transakcji. **R7 rozszerzona:** każde „NIE OK” tworzy jedną zbiorczą usterkę, CRITICAL, gdy dotyczy pozycji krytycznej (wtedy wyzwalacz wyłącza wózek), inaczej MEDIUM
+- [x] Podwójne wysłanie formularza: `UNIQUE(reservation_id)` daje komunikat „już zapisana”
+- [x] Widok checklisty: `fieldset`/`legend`, radio OK / NIE OK, opis wymagany przy NIE OK (JS i PHP), wynik kontroli w tabeli
+- [x] Uprawnienia: wynik widzi właściciel i kierownik, formularz wysyła tylko właściciel (`RoleMiddleware:OPERATOR` + sprawdzenie właściciela), cudzy operator dostaje 403
+- [x] Linki „Wykonaj kontrolę” na pulpicie operatora i liście rezerwacji, gdy okno jest otwarte
+- [x] nginx: `Cache-Control: no-cache` dla `/assets/` (moduły JS importowane bez wersji w adresie nie mogą być cache'owane na 7 dni)
 
 ### Etap 8: Usterki + upload + e-mail `[K8]` `[K33]` `[K34]` `[K15]`
 - [ ] `UploadPolicy`: maksymalnie `UPLOAD_MAX_BYTES` (np. 5 MB), MIME sprawdzany przez `finfo` na zawartości pliku (`image/jpeg`, `image/png`, `image/webp`), biała lista rozszerzeń, zgodność rozszerzenia z MIME, sprawdzenie `getimagesize`, kontrola `UPLOAD_ERR_*`
