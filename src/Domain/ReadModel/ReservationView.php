@@ -6,6 +6,7 @@ namespace App\Domain\ReadModel;
 
 use App\Domain\Entity\Reservation;
 use App\Domain\Enum\ReservationStatus;
+use App\Domain\Policy\InspectionPolicy;
 use App\Domain\ValueObject\TimeRange;
 use DateTimeImmutable;
 
@@ -35,5 +36,13 @@ final class ReservationView
     public function isInProgressAt(DateTimeImmutable $now): bool
     {
         return $this->status === ReservationStatus::Active && $this->period->start <= $now && $now < $this->period->end;
+    }
+
+    /**
+     * Czy właściciel może teraz wykonać kontrolę przed jazdą (link na liście i pulpicie).
+     */
+    public function awaitsInspectionAt(DateTimeImmutable $now): bool
+    {
+        return !$this->hasInspection && InspectionPolicy::blockReason($this->status, $this->period, $now) === null;
     }
 }
