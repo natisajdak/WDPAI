@@ -11,6 +11,7 @@ use App\Controller\DashboardController;
 use App\Controller\ForkliftController;
 use App\Controller\HealthController;
 use App\Controller\HomeController;
+use App\Controller\InspectionController;
 use App\Controller\LocaleController;
 use App\Controller\PasswordResetController;
 use App\Controller\ReservationController;
@@ -42,6 +43,8 @@ return static function (Router $router): void {
         $auth->get('/forklifts/{id}', [ForkliftController::class, 'show']);
         $auth->get('/reservations', [ReservationController::class, 'index']);
         $auth->post('/reservations/{id}/cancel', [ReservationController::class, 'cancel']);
+        $auth->get('/reservations/{id}/inspection', [InspectionController::class, 'show']);
+        $auth->post('/reservations/{id}/inspection', [InspectionController::class, 'store'], [RoleMiddleware::class . ':OPERATOR']);
 
         $auth->get('/api/me', [MeController::class, 'show']);
         $auth->get('/api/forklifts/{id}/availability', [AvailabilityController::class, 'show']);

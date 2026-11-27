@@ -54,7 +54,7 @@
                         <td>
                             <?= $this->t($reservation->isInProgressAt($now) ? 'reservation.in_progress' : $reservation->status->labelKey()) ?>
                         </td>
-                        <td><?= $this->t($reservation->hasInspection ? 'reservation.inspection_done' : 'reservation.inspection_missing') ?></td>
+                        <td><?= $this->partial('partials/inspection-link', ['reservation' => $reservation, 'now' => $now]) ?></td>
                         <td>
                             <?php if ($reservation->isCancellableAt($now)): ?>
                                 <form method="post" action="<?= $this->url('/reservations/' . $reservation->id . '/cancel') ?>">

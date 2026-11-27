@@ -26,6 +26,9 @@
                     <?php if ($reservation->isInProgressAt($now)): ?>
                         <span class="badge badge--info"><?= $this->t('reservation.in_progress') ?></span>
                     <?php endif; ?>
+                    <?php if ($reservation->awaitsInspectionAt($now)): ?>
+                        <?= $this->partial('partials/inspection-link', ['reservation' => $reservation, 'now' => $now]) ?>
+                    <?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>

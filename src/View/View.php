@@ -127,13 +127,13 @@ final class View
      * Komunikaty ustawione przed przekierowaniem (wzorzec POST → redirect → GET).
      * Pobierane dopiero przy renderowaniu strony, więc przekierowanie po drodze ich nie gubi.
      *
-     * @return array<string, string> typ (success|error) => treść
+     * @return array<string, string> typ (success|warning|error) => treść
      */
     public function flashes(): array
     {
         $messages = [];
 
-        foreach (['success', 'error'] as $type) {
+        foreach (['success', 'warning', 'error'] as $type) {
             $message = $this->session->pullFlash($type);
 
             if (is_string($message)) {
