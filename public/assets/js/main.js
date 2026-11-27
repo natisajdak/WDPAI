@@ -6,6 +6,7 @@
 const modules = {
   availability: () => import('./modules/availability.js'),
   'reservation-form': () => import('./modules/reservation-form.js'),
+  'inspection-form': () => import('./modules/inspection-form.js'),
 };
 
 document.querySelectorAll('[data-module]').forEach(async (element) => {
