@@ -23,14 +23,20 @@ use App\Kernel;
 use App\Mail\MailComposer;
 use App\Mail\MailerInterface;
 use App\Mail\PhpMailerMailer;
+use App\Repository\Contract\ChecklistRepositoryInterface;
+use App\Repository\Contract\FaultRepositoryInterface;
 use App\Repository\Contract\ForkliftRepositoryInterface;
+use App\Repository\Contract\InspectionRepositoryInterface;
 use App\Repository\Contract\LoginAttemptRepositoryInterface;
 use App\Repository\Contract\PasswordResetTokenRepositoryInterface;
 use App\Repository\Contract\ReservationRepositoryInterface;
 use App\Repository\Contract\TechnicalInspectionRepositoryInterface;
 use App\Repository\Contract\UserRepositoryInterface;
 use App\Repository\Contract\WarehouseRepositoryInterface;
+use App\Repository\Pg\PgChecklistRepository;
+use App\Repository\Pg\PgFaultRepository;
 use App\Repository\Pg\PgForkliftRepository;
+use App\Repository\Pg\PgInspectionRepository;
 use App\Repository\Pg\PgLoginAttemptRepository;
 use App\Repository\Pg\PgPasswordResetTokenRepository;
 use App\Repository\Pg\PgReservationRepository;
@@ -58,6 +64,9 @@ return static function (Container $container, Config $config): void {
     $container->bind(WarehouseRepositoryInterface::class, PgWarehouseRepository::class);
     $container->bind(TechnicalInspectionRepositoryInterface::class, PgTechnicalInspectionRepository::class);
     $container->bind(ReservationRepositoryInterface::class, PgReservationRepository::class);
+    $container->bind(ChecklistRepositoryInterface::class, PgChecklistRepository::class);
+    $container->bind(InspectionRepositoryInterface::class, PgInspectionRepository::class);
+    $container->bind(FaultRepositoryInterface::class, PgFaultRepository::class);
     $container->bind(PasswordResetTokenRepositoryInterface::class, PgPasswordResetTokenRepository::class);
 
     // Infrastruktura z konfiguracją ze zmiennych środowiskowych
