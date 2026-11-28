@@ -26,6 +26,9 @@ return [
         'secure' => Env::bool('SESSION_SECURE'),
         'lifetime' => Env::int('SESSION_LIFETIME', 7200),
     ],
+    'upload' => [
+        'max_bytes' => Env::int('UPLOAD_MAX_BYTES', 5 * 1024 * 1024),
+    ],
     'mail' => [
         'host' => Env::string('MAIL_HOST'),
         'port' => Env::int('MAIL_PORT', 587),

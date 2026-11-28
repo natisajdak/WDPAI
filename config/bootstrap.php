@@ -27,6 +27,7 @@ $config = new Config((require $root . '/config/app.php') + [
         'lang' => $root . '/lang',
         'public' => $root . '/public',
         'templates' => $root . '/templates',
+        'uploads' => $root . '/storage/uploads',
     ],
 ]);
 
