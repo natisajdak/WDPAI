@@ -6,7 +6,7 @@ namespace App\Controller\Api;
 
 use App\Controller\AbstractController;
 use App\Domain\Exception\EntityNotFoundException;
-use App\Domain\Exception\ReservationConflictException;
+use App\Domain\Exception\StateConflictException;
 use App\Domain\Exception\ReservationRuleException;
 use App\Http\Exception\ConflictException;
 use App\Http\Exception\NotFoundException;
@@ -57,7 +57,7 @@ final class ReservationApiController extends AbstractController
             );
         } catch (ReservationRuleException $e) {
             throw new ValidationException([$e->field => $this->translator->trans($e->messageKey, $e->params)]);
-        } catch (ReservationConflictException $e) {
+        } catch (StateConflictException $e) {
             throw new ConflictException($e->messageKey);
         } catch (EntityNotFoundException $e) {
             throw new NotFoundException($e->messageKey);

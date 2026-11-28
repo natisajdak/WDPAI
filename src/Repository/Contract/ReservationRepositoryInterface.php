@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Repository\Contract;
 
 use App\Domain\Entity\Reservation;
-use App\Domain\Exception\ReservationConflictException;
+use App\Domain\Exception\StateConflictException;
 use App\Domain\Query\ReservationScope;
 use App\Domain\ReadModel\ReservationView;
 use App\Domain\ValueObject\TimeRange;
@@ -29,7 +29,7 @@ interface ReservationRepositoryInterface
     public function userHasOverlap(int $userId, TimeRange $period): bool;
 
     /**
-     * @throws ReservationConflictException gdy mimo sprawdzeń zadziała ograniczenie EXCLUDE (wyścig)
+     * @throws StateConflictException gdy mimo sprawdzeń zadziała ograniczenie EXCLUDE (wyścig)
      * @return int id nowej rezerwacji
      */
     public function create(int $forkliftId, int $userId, TimeRange $period): int;

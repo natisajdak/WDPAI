@@ -8,7 +8,7 @@ use App\Domain\Enum\ForkliftStatus;
 use App\Domain\Enum\ReservationStatus;
 use App\Domain\Enum\Role;
 use App\Domain\Exception\EntityNotFoundException;
-use App\Domain\Exception\ReservationConflictException;
+use App\Domain\Exception\StateConflictException;
 use App\Domain\Exception\ReservationRuleException;
 use App\Domain\Policy\ReservationPolicy;
 use App\Http\Exception\ForbiddenException;
@@ -187,7 +187,7 @@ final class ReservationServiceTest extends TestCase
 
     private function expectConflict(string $messageKey): void
     {
-        $this->expectException(ReservationConflictException::class);
+        $this->expectException(StateConflictException::class);
         $this->expectExceptionMessage($messageKey);
     }
 

@@ -6,7 +6,7 @@ namespace App\Controller;
 
 use App\Domain\Entity\ChecklistItem;
 use App\Domain\Exception\EntityNotFoundException;
-use App\Domain\Exception\ReservationConflictException;
+use App\Domain\Exception\StateConflictException;
 use App\Domain\ReadModel\InspectionContext;
 use App\Domain\ValueObject\InspectionAnswer;
 use App\Http\Exception\NotFoundException;
@@ -63,7 +63,7 @@ final class InspectionController extends AbstractController
 
         try {
             $outcome = $this->inspections->submit($this->user($request), $context->reservation->id, $answers, $old['notes'] ?? null);
-        } catch (ReservationConflictException $e) {
+        } catch (StateConflictException $e) {
             $this->session->flash('error', $this->translator->trans($e->messageKey));
 
             return $this->redirect($pageUrl);

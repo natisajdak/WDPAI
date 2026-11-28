@@ -11,7 +11,7 @@ use App\Domain\Entity\User;
 use App\Domain\Enum\FaultSeverity;
 use App\Domain\Exception\EntityNotFoundException;
 use App\Domain\Exception\InspectionAlreadyDoneException;
-use App\Domain\Exception\ReservationConflictException;
+use App\Domain\Exception\StateConflictException;
 use App\Domain\Policy\InspectionPolicy;
 use App\Domain\ReadModel\InspectionContext;
 use App\Domain\ReadModel\InspectionOutcome;
@@ -74,18 +74,18 @@ final class InspectionService
 
     /**
      * @param list<InspectionAnswer> $answers po jednej dla każdej aktywnej pozycji checklisty
-     * @throws ReservationConflictException kontrola już wykonana albo poza oknem czasowym
+     * @throws StateConflictException kontrola już wykonana albo poza oknem czasowym
      */
     public function submit(User $user, int $reservationId, array $answers, ?string $notes): InspectionOutcome
     {
         $context = $this->context($user, $reservationId);
 
         if ($context->result !== null) {
-            throw new ReservationConflictException('inspection.error.already_done');
+            throw new StateConflictException('inspection.error.already_done');
         }
 
         if ($context->blockReason !== null) {
-            throw new ReservationConflictException($context->blockReason);
+            throw new StateConflictException($context->blockReason);
         }
 
         $failed = $this->failedItems($context->checklist, $answers);
@@ -96,7 +96,7 @@ final class InspectionService
             try {
                 $inspectionId = $this->inspections->create($context->reservation->id, $this->clock->now(), $notes, $answers);
             } catch (InspectionAlreadyDoneException) {
-                throw new ReservationConflictException('inspection.error.already_done');
+                throw new StateConflictException('inspection.error.already_done');
             }
 
             if ($severity !== null) {

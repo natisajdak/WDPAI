@@ -7,7 +7,7 @@ namespace Tests\Unit\Service;
 use App\Domain\Entity\User;
 use App\Domain\Enum\FaultSeverity;
 use App\Domain\Enum\Role;
-use App\Domain\Exception\ReservationConflictException;
+use App\Domain\Exception\StateConflictException;
 use App\Domain\ValueObject\InspectionAnswer;
 use App\Http\Exception\ForbiddenException;
 use App\Security\Authorization;
@@ -107,7 +107,7 @@ final class InspectionServiceTest extends TestCase
     {
         $this->service->submit($this->owner(), $this->reservationId, $this->answers(), null);
 
-        $this->expectException(ReservationConflictException::class);
+        $this->expectException(StateConflictException::class);
         $this->expectExceptionMessage('inspection.error.already_done');
 
         $this->service->submit($this->owner(), $this->reservationId, $this->answers(), null);
@@ -117,7 +117,7 @@ final class InspectionServiceTest extends TestCase
     {
         $this->clock->advance('-30 minutes');
 
-        $this->expectException(ReservationConflictException::class);
+        $this->expectException(StateConflictException::class);
         $this->expectExceptionMessage('inspection.blocked.too_early');
 
         $this->service->submit($this->owner(), $this->reservationId, $this->answers(), null);

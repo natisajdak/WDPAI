@@ -6,7 +6,7 @@ namespace App\Controller;
 
 use App\Core\Clock;
 use App\Domain\Exception\EntityNotFoundException;
-use App\Domain\Exception\ReservationConflictException;
+use App\Domain\Exception\StateConflictException;
 use App\Domain\Query\ReservationScope;
 use App\Http\Exception\BadRequestException;
 use App\Http\Exception\NotFoundException;
@@ -59,7 +59,7 @@ final class ReservationController extends AbstractController
         try {
             $this->reservations->cancel($this->user($request), $request->idParam());
             $this->session->flash('success', $this->translator->trans('reservation.cancelled'));
-        } catch (ReservationConflictException $e) {
+        } catch (StateConflictException $e) {
             $this->session->flash('error', $this->translator->trans($e->messageKey));
         } catch (EntityNotFoundException $e) {
             throw new NotFoundException($e->messageKey);

@@ -7,7 +7,7 @@ namespace App\Repository\Pg;
 use App\Database\Database;
 use App\Domain\Entity\Reservation;
 use App\Domain\Enum\ReservationStatus;
-use App\Domain\Exception\ReservationConflictException;
+use App\Domain\Exception\StateConflictException;
 use App\Domain\Query\ReservationScope;
 use App\Domain\ReadModel\ReservationView;
 use App\Domain\ValueObject\TimeRange;
@@ -70,7 +70,7 @@ final class PgReservationRepository implements ReservationRepositoryInterface
             // Ostatnia linia obrony: równoległe żądanie zdążyło zarezerwować ten termin.
             $key = str_contains($e->getMessage(), 'reservations_user_no_overlap') ? 'reservation.error.user_overlap' : 'reservation.error.conflict';
 
-            throw new ReservationConflictException($key);
+            throw new StateConflictException($key);
         }
     }
 

@@ -10,7 +10,7 @@ use App\Domain\Entity\Reservation;
 use App\Domain\Entity\User;
 use App\Domain\Enum\ForkliftStatus;
 use App\Domain\Exception\EntityNotFoundException;
-use App\Domain\Exception\ReservationConflictException;
+use App\Domain\Exception\StateConflictException;
 use App\Domain\Exception\ReservationRuleException;
 use App\Domain\Policy\ReservationPolicy;
 use App\Domain\Query\ReservationScope;
@@ -41,7 +41,7 @@ final class ReservationService
 
     /**
      * @throws ReservationRuleException termin łamie reguły (za krótki, w przeszłości…)
-     * @throws ReservationConflictException wózek niedostępny, termin zajęty albo operator ma inną rezerwację
+     * @throws StateConflictException wózek niedostępny, termin zajęty albo operator ma inną rezerwację
      * @throws EntityNotFoundException wózek nie istnieje
      */
     public function create(User $user, int $forkliftId, DateTimeImmutable $start, DateTimeImmutable $end): Reservation
@@ -55,11 +55,11 @@ final class ReservationService
             }
 
             if (!$this->reservations->isForkliftAvailable($forkliftId, $period)) {
-                throw new ReservationConflictException($this->unavailabilityReason($forkliftId, $period));
+                throw new StateConflictException($this->unavailabilityReason($forkliftId, $period));
             }
 
             if ($this->reservations->userHasOverlap($user->id, $period)) {
-                throw new ReservationConflictException('reservation.error.user_overlap');
+                throw new StateConflictException('reservation.error.user_overlap');
             }
 
             $id = $this->reservations->create($forkliftId, $user->id, $period);
@@ -81,7 +81,7 @@ final class ReservationService
         }
 
         if (!$reservation->isCancellableAt($this->clock->now())) {
-            throw new ReservationConflictException('reservation.error.not_cancellable');
+            throw new StateConflictException('reservation.error.not_cancellable');
         }
 
         $this->reservations->cancel($reservation->id, $this->clock->now());
