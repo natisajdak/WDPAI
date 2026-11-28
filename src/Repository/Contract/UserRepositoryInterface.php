@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository\Contract;
 
 use App\Domain\Entity\User;
+use App\Domain\Enum\Role;
 use DateTimeImmutable;
 
 interface UserRepositoryInterface
@@ -20,6 +21,13 @@ interface UserRepositoryInterface
      * @return list<User> posortowani po nazwisku i imieniu
      */
     public function findAll(): array;
+
+    /**
+     * Aktywni użytkownicy z daną rolą, np. kierownicy do powiadomień o usterkach.
+     *
+     * @return list<User>
+     */
+    public function findActiveByRole(Role $role): array;
 
     public function updateLastLogin(int $userId, DateTimeImmutable $at): void;
 

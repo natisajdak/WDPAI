@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\Contract;
 
+use App\Domain\Enum\ForkliftStatus;
 use App\Domain\Query\ForkliftFilter;
 use App\Domain\Query\Page;
 use App\Domain\ReadModel\FleetStats;
@@ -38,4 +39,6 @@ interface ForkliftRepositoryInterface
     public function findOutOfService(): array;
 
     public function fleetStats(): FleetStats;
+
+    public function updateStatus(int $forkliftId, ForkliftStatus $status): void;
 }

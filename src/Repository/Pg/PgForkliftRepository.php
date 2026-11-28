@@ -95,6 +95,11 @@ final class PgForkliftRepository implements ForkliftRepositoryInterface
         );
     }
 
+    public function updateStatus(int $forkliftId, ForkliftStatus $status): void
+    {
+        $this->database->execute('UPDATE forklifts SET status = :status WHERE id = :id', ['status' => $status, 'id' => $forkliftId]);
+    }
+
     /**
      * Warunki budowane wyłącznie ze stałych fragmentów SQL; wartości z filtra idą jako parametry.
      *

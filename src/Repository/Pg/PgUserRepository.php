@@ -45,6 +45,13 @@ final class PgUserRepository implements UserRepositoryInterface
         return array_map($this->hydrate(...), $rows);
     }
 
+    public function findActiveByRole(Role $role): array
+    {
+        $rows = $this->database->fetchAll(self::SELECT . ' WHERE r.code = :role AND u.is_active ORDER BY u.id', ['role' => $role]);
+
+        return array_map($this->hydrate(...), $rows);
+    }
+
     public function updateLastLogin(int $userId, DateTimeImmutable $at): void
     {
         $this->database->execute('UPDATE users SET last_login_at = :at WHERE id = :id', ['at' => $at, 'id' => $userId]);
