@@ -49,7 +49,10 @@ use App\Security\Csrf;
 use App\Security\NativeSession;
 use App\Security\PasswordHasher;
 use App\Security\SessionInterface;
+use App\Service\FaultNotifier;
 use App\Service\PasswordResetService;
+use App\Upload\FileStorage;
+use App\Upload\UploadPolicy;
 use App\View\View;
 
 // Usługi wymagające konfiguracji albo wiązania interfejsu z implementacją.
@@ -120,6 +123,17 @@ return static function (Container $container, Config $config): void {
         $c->get(Clock::class),
         $config->string('app.url'),
     ));
+
+    $container->set(FaultNotifier::class, static fn (Container $c): FaultNotifier => new FaultNotifier(
+        $c->get(UserRepositoryInterface::class),
+        $c->get(MailerInterface::class),
+        $c->get(MailComposer::class),
+        $config->string('app.url'),
+    ));
+
+    // Upload zdjęć
+    $container->set(UploadPolicy::class, static fn (): UploadPolicy => new UploadPolicy($config->int('upload.max_bytes')));
+    $container->set(FileStorage::class, static fn (): FileStorage => new FileStorage($config->string('paths.uploads')));
 
     // HTTP
     $container->set(ErrorResponder::class, static fn (Container $c): ErrorResponder => new ErrorResponder(
