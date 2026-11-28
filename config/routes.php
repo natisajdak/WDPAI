@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 use App\Controller\Admin\UserAdminController;
 use App\Controller\Api\AvailabilityController;
+use App\Controller\Api\FaultApiController;
 use App\Controller\Api\MeController;
 use App\Controller\Api\ReservationApiController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
+use App\Controller\FaultController;
+use App\Controller\FaultPhotoController;
 use App\Controller\ForkliftController;
 use App\Controller\HealthController;
 use App\Controller\HomeController;
@@ -46,10 +49,17 @@ return static function (Router $router): void {
         $auth->get('/reservations/{id}/inspection', [InspectionController::class, 'show']);
         $auth->post('/reservations/{id}/inspection', [InspectionController::class, 'store'], [RoleMiddleware::class . ':OPERATOR']);
 
+        $auth->get('/faults', [FaultController::class, 'index']);
+        $auth->get('/faults/new', [FaultController::class, 'create'], [RoleMiddleware::class . ':OPERATOR']);
+        $auth->post('/faults', [FaultController::class, 'store'], [RoleMiddleware::class . ':OPERATOR']);
+        $auth->get('/faults/{id}', [FaultController::class, 'show']);
+        $auth->get('/fault-photos/{id}', [FaultPhotoController::class, 'show']);
+
         $auth->get('/api/me', [MeController::class, 'show']);
         $auth->get('/api/forklifts/{id}/availability', [AvailabilityController::class, 'show']);
         // Rezerwuje tylko operator; kierownik dostaje 403 także przy ręcznym wywołaniu API.
         $auth->post('/api/reservations', [ReservationApiController::class, 'store'], [RoleMiddleware::class . ':OPERATOR']);
+        $auth->post('/api/faults/{id}/status', [FaultApiController::class, 'changeStatus'], [RoleMiddleware::class . ':ADMIN']);
 
         // Panel kierownika. Rola jest sprawdzana w backendzie, nie tylko przez ukrycie linków.
         $auth->group('/admin', [RoleMiddleware::class . ':ADMIN'], static function (Router $admin): void {
