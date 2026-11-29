@@ -23,7 +23,8 @@ final class ContentSecurityPolicy
             "default-src 'self'",
             sprintf("script-src 'self' 'nonce-%s'", $this->nonce()),
             "style-src 'self'",
-            "img-src 'self' data:",
+            // blob: = podgląd zdjęć wybranych w formularzu usterki (URL.createObjectURL), zanim trafią na serwer.
+            "img-src 'self' data: blob:",
             "font-src 'self'",
             "connect-src 'self'",
             "form-action 'self'",

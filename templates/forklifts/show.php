@@ -1,4 +1,7 @@
 <?php
+
+use App\Security\Ability;
+
 /**
  * @var \App\View\View $this
  * @var \App\Domain\ReadModel\ForkliftOverview $forklift
@@ -21,6 +24,13 @@
     <?php if (!$forklift->isBookable()): ?>
         <div class="alert alert--warning" role="status"><?= $this->t('forklift.not_bookable') ?></div>
     <?php endif; ?>
+
+    <ul class="action-list">
+        <?php if ($this->can(Ability::BookForklift)): ?>
+            <li><a class="button button--ghost" href="<?= $this->url('/faults/new', ['forklift' => $forklift->id]) ?>"><?= $this->t('fault.report_action') ?></a></li>
+        <?php endif; ?>
+        <li><a href="<?= $this->url('/faults', ['forklift' => $forklift->id]) ?>"><?= $this->t('fault.forklift_faults', ['count' => $forklift->openFaultsCount]) ?></a></li>
+    </ul>
 
     <?= $this->partial('partials/availability', ['forklift' => $forklift, 'today' => $today]) ?>
 

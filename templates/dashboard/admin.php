@@ -12,7 +12,7 @@ $tiles = [
     ['key' => 'dashboard.stats.available', 'value' => $stats->available, 'link' => '/forklifts?status=AVAILABLE'],
     ['key' => 'dashboard.stats.in_use', 'value' => $stats->inUseNow, 'link' => null],
     ['key' => 'dashboard.stats.out_of_service', 'value' => $stats->outOfService, 'link' => '/forklifts?status=OUT_OF_SERVICE'],
-    ['key' => 'dashboard.stats.open_faults', 'value' => $stats->openFaults, 'link' => null],
+    ['key' => 'dashboard.stats.open_faults', 'value' => $stats->openFaults, 'link' => '/faults?status=OPEN'],
     ['key' => 'dashboard.stats.udt_expired', 'value' => $stats->udtExpired, 'link' => '/forklifts?sort=udt'],
 ];
 ?>
