@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fake;
 
 use App\Domain\Entity\User;
+use App\Domain\Enum\Role;
 use App\Repository\Contract\UserRepositoryInterface;
 use DateTimeImmutable;
 
@@ -48,6 +49,11 @@ final class InMemoryUserRepository implements UserRepositoryInterface
     public function findAll(): array
     {
         return array_values($this->users);
+    }
+
+    public function findActiveByRole(Role $role): array
+    {
+        return array_values(array_filter($this->users, static fn (User $user): bool => $user->role === $role && $user->isActive));
     }
 
     public function updateLastLogin(int $userId, DateTimeImmutable $at): void

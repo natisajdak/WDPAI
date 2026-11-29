@@ -55,6 +55,14 @@ final class StubForkliftRepository implements ForkliftRepositoryInterface
         return [];
     }
 
+    /** @var array<int, ForkliftStatus> */
+    public array $statusChanges = [];
+
+    public function updateStatus(int $forkliftId, ForkliftStatus $status): void
+    {
+        $this->statusChanges[$forkliftId] = $status;
+    }
+
     public function fleetStats(): FleetStats
     {
         return new FleetStats(0, 0, 0, 0, 0);
