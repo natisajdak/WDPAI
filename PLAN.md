@@ -651,14 +651,15 @@ Tych rzeczy nie da się porządnie dorobić na końcu, więc obowiązują od poc
 - [x] nginx: `Cache-Control: no-cache` dla `/assets/` (moduły JS importowane bez wersji w adresie nie mogą być cache'owane na 7 dni)
 
 ### Etap 8: Usterki + upload + e-mail `[K8]` `[K33]` `[K34]` `[K15]`
-- [ ] `UploadPolicy`: maksymalnie `UPLOAD_MAX_BYTES` (np. 5 MB), MIME sprawdzany przez `finfo` na zawartości pliku (`image/jpeg`, `image/png`, `image/webp`), biała lista rozszerzeń, zgodność rozszerzenia z MIME, sprawdzenie `getimagesize`, kontrola `UPLOAD_ERR_*`
-- [ ] `FileUploadService`: nazwa `bin2hex(random_bytes(16)).{ext}`, zapis do `storage/uploads/faults/{rok}/{miesiąc}/`, w bazie tylko ścieżka względna, `move_uploaded_file`
-- [ ] `FaultPhotoController`: serwowanie pliku po sprawdzeniu uprawnień, poprawny `Content-Type`, `X-Content-Type-Options: nosniff`
-- [ ] `FaultService::report()` / `changeStatus()` z maszyną stanów R10 i transakcją
-- [ ] Formularz zgłoszenia: `enctype="multipart/form-data"`, `accept="image/*"`, podgląd miniatur w JS (`photo-preview.js`), walidacja rozmiaru po stronie klienta
-- [ ] Lista usterek dla admina z filtrami. Zmiana statusu przez `fault-status.js` (Fetch POST) z aktualizacją wiersza bez przeładowania
-- [x] `PhpMailerMailer`: konfiguracja SMTP z env, `try/catch` na `Exception`, logowanie błędu bez przerywania głównej operacji, szablony e-maili w PL/EN zależnie od `users.locale` (zrobione w etapie 4 razem z resetem hasła)
-- [ ] E-maile: zgłoszona usterka (do adminów), zmiana statusu (do zgłaszającego)
+- [x] `UploadPolicy`: limit `UPLOAD_MAX_BYTES`, maks. 3 pliki, MIME z zawartości (`finfo`), biała lista rozszerzeń zgodnych z MIME, `getimagesize` z limitem wymiarów, obsługa `UPLOAD_ERR_*`
+- [x] `FileStorage`: losowa nazwa `bin2hex(random_bytes(16)).{ext}`, `storage/uploads/faults/{rok}/{miesiąc}/` poza `public/`, `move_uploaded_file`, prawa 0640, w bazie tylko ścieżka względna, ochrona przed `../` przy odczycie, sprzątanie plików, gdy zapis w bazie się nie uda
+- [x] `FaultPhotoController` + `FileResponse`: plik tylko dla zgłaszającego i kierownika, `Content-Type` z bazy, `nosniff`, bezpieczna nazwa w `Content-Disposition`
+- [x] `FaultService::report()` / `changeStatus()`: maszyna stanów `FaultStatus` (R10), notatka wymagana przy zamknięciu, transakcja; zamknięcie ostatniej krytycznej usterki przywraca wózek do `AVAILABLE`
+- [x] Formularz zgłoszenia: `multipart/form-data`, `accept` z listy typów, podgląd miniatur i walidacja w przeglądarce (`fault-form.js`, CSP `img-src blob:`)
+- [x] Lista usterek z filtrami (status, priorytet, wózek; operator widzi swoje, kierownik wszystkie). Zmiana statusu na stronie usterki przez `fault-status.js` (Fetch POST) bez przeładowania
+- [x] `PhpMailerMailer`: konfiguracja SMTP z env, `try/catch` na `Exception`, logowanie błędu bez przerywania głównej operacji (zrobione w etapie 4 razem z resetem hasła)
+- [x] E-maile (`FaultNotifier`): zgłoszona usterka do wszystkich aktywnych kierowników, zmiana statusu do zgłaszającego, każdy w swoim języku
+- [ ] Przykładowe zdjęcia w danych demo (`database/seed-uploads/`): odłożone, zdjęcia dodaje się na demo przez formularz
 
 ### Etap 9: Panel admina `[K22]` `[K23]` `[K25]`
 - [ ] Wózki: lista, dodawanie, edycja, zmiana statusu (`RETIRED` zamiast usuwania)

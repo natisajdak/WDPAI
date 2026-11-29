@@ -258,6 +258,12 @@ Nieistniejąca ścieżka zwraca **404**. Istniejąca ścieżka z inną metodą z
 | POST | `/reservations/{id}/cancel` | `ReservationController::cancel` | właściciel lub ADMIN | Anulowanie przed rozpoczęciem. Cudza rezerwacja daje 403 |
 | GET | `/reservations/{id}/inspection` | `InspectionController::show` | właściciel lub ADMIN | Checklista kontroli przed jazdą albo jej wynik |
 | POST | `/reservations/{id}/inspection` | `InspectionController::store` | właściciel (OPERATOR) | Zapis kontroli. Usterka z „NIE OK” powstaje w tej samej transakcji |
+| GET | `/faults?status=&severity=&forklift=` | `FaultController::index` | zalogowany | Usterki: operator widzi swoje, kierownik wszystkie |
+| GET | `/faults/new?forklift={id}` | `FaultController::create` | OPERATOR | Formularz zgłoszenia ze zdjęciami |
+| POST | `/faults` | `FaultController::store` | OPERATOR | Zgłoszenie (`multipart/form-data`). Odrzucone zdjęcie daje 422 |
+| GET | `/faults/{id}` | `FaultController::show` | zgłaszający lub ADMIN | Szczegóły, zdjęcia, zmiana statusu (kierownik) |
+| GET | `/fault-photos/{id}` | `FaultPhotoController::show` | zgłaszający lub ADMIN | Zdjęcie spoza `public/` po sprawdzeniu uprawnień |
+| POST | `/api/faults/{id}/status` | `Api\FaultApiController::changeStatus` | ADMIN | **Fetch POST**: zmiana statusu. 409 przy niedozwolonym przejściu, 422 bez notatki przy zamknięciu |
 | GET | `/api/forklifts/{id}/availability?date=YYYY-MM-DD` | `Api\AvailabilityController::show` | zalogowany | **Fetch GET**: zajęte godziny wózka w danym dniu (JSON) |
 | POST | `/api/reservations` | `Api\ReservationApiController::store` | OPERATOR | **Fetch POST**: rezerwacja (JSON). 201, 403 dla kierownika, 404, 409 przy konflikcie, 422 przy błędnych danych |
 | GET | `/api/me` | `Api\MeController::show` | zalogowany | Dane zalogowanego użytkownika (JSON). Bez sesji zwraca 401 |
@@ -411,6 +417,8 @@ docker compose exec app composer lint
 | `PageTest`, `ForkliftOverviewTest` | Paginacja oraz reguły „czy wózek można rezerwować” i „czy UDT wkrótce wygasa” |
 | `TimeRangeTest`, `ReservationPolicyTest` | Nakładanie przedziałów (styk nie jest kolizją), przycinanie do doby, reguły terminu rezerwacji |
 | `InspectionPolicyTest`, `InspectionServiceTest` | Okno kontroli (30 min przed startem do końca), usterka CRITICAL lub MEDIUM z kontroli w jednej transakcji, kontrola tylko raz, uprawnienia właściciela i kierownika |
+| `UploadPolicyTest` | Prawdziwy JPG i PNG; odrzucenie skryptu PHP udającego JPG, PNG z rozszerzeniem `.jpg`, JPG z rozszerzeniem `.php`, zbyt dużego pliku, błędów PHP i zbyt wielu plików; bezpieczna nazwa do wyświetlenia |
+| `FaultServiceTest` | Powiadomienie kierowników, odrzucone zdjęcie przed zapisem, przywrócenie wózka po zamknięciu ostatniej usterki krytycznej, niedozwolone przejścia, notatka przy zamknięciu, uprawnienia operatora |
 | `ReservationServiceTest` | Rezerwacja w transakcji z blokadą wózka, konflikt terminu, wózek wyłączony, UDT wygasające przed końcem, operator na dwóch wózkach naraz, anulowanie przez właściciela, obcego operatora i kierownika |
 
 ## Rezerwacje i Fetch API
@@ -461,6 +469,32 @@ Kontrola, odpowiedzi i usterka zapisują się w jednej transakcji ([InspectionSe
 
 **Demo:** zaloguj się jako `operator@cargo.local`. Na pulpicie przy trwającej rezerwacji WD-01 jest przycisk „Wykonaj kontrolę”. Zaznacz „NIE OK” przy hamulcach: po zapisie WD-01 zmieni status na „Wyłączony z eksploatacji”.
 
+## Usterki i upload zdjęć
+
+Operator zgłasza usterkę ze strony wózka („Zgłoś usterkę”) i może dodać do 3 zdjęć. Kierownik dostaje e-mail, a status zmienia na stronie usterki bez przeładowania. Zamknięcie ostatniej otwartej usterki krytycznej przywraca wózek do eksploatacji.
+
+```mermaid
+stateDiagram-v2
+    [*] --> OPEN: zgłoszenie (CRITICAL wyłącza wózek)
+    OPEN --> IN_PROGRESS
+    OPEN --> REJECTED: notatka wymagana
+    IN_PROGRESS --> RESOLVED: notatka wymagana
+    IN_PROGRESS --> REJECTED: notatka wymagana
+    RESOLVED --> [*]: ostatnia krytyczna? wózek wraca do AVAILABLE
+    REJECTED --> [*]
+```
+
+| Zabezpieczenie uploadu | Gdzie |
+|---|---|
+| Rozmiar (`UPLOAD_MAX_BYTES`, domyślnie 5 MB), liczba plików (3), błędy `UPLOAD_ERR_*` | [UploadPolicy](src/Upload/UploadPolicy.php) |
+| Rzeczywisty typ MIME z zawartości (`finfo`), a nie z nagłówka przeglądarki | [UploadPolicy](src/Upload/UploadPolicy.php) |
+| Rozszerzenie z białej listy i zgodne z typem MIME (`zdjecie.jpg` z zawartością PNG albo PHP jest odrzucany) | [UploadPolicy](src/Upload/UploadPolicy.php) |
+| Plik musi dać się odczytać jako obraz (`getimagesize`) o rozsądnych wymiarach | [UploadPolicy](src/Upload/UploadPolicy.php) |
+| Losowa nazwa `bin2hex(random_bytes(16))`, katalog `storage/uploads` poza `public/`, `move_uploaded_file` | [FileStorage](src/Upload/FileStorage.php) |
+| W bazie tylko ścieżka względna (`fault_photos.file_path`) | [PgFaultRepository](src/Repository/Pg/PgFaultRepository.php) |
+| Zdjęcie wysyła PHP po sprawdzeniu uprawnień (`/fault-photos/{id}`), z `X-Content-Type-Options: nosniff` | [FaultPhotoController](src/Controller/FaultPhotoController.php) |
+| Ochrona przed `../` przy odczycie pliku | `FileStorage::absolutePath()` |
+
 ## Logowanie, sesja i role
 
 | Mechanizm | Implementacja |
@@ -489,9 +523,11 @@ Wiadomości wysyła [PhpMailerMailer](src/Mail/PhpMailerMailer.php) przez SMTP. 
 
 Lokalnie wszystkie wiadomości trafiają do Mailpit: http://localhost:8025. Żeby to sprawdzić, wejdź na http://localhost:8080/forgot-password, podaj `operator2@cargo.local` i otwórz wiadomość w Mailpit (będzie po angielsku, zgodnie z profilem).
 
-| Wiadomość | Kiedy |
-|---|---|
-| Link do ustawienia nowego hasła | Formularz „Nie pamiętasz hasła?” |
+| Wiadomość | Odbiorca | Kiedy |
+|---|---|---|
+| Link do ustawienia nowego hasła | użytkownik | Formularz „Nie pamiętasz hasła?” |
+| Nowe zgłoszenie usterki | wszyscy aktywni kierownicy | Zgłoszenie z formularza albo z negatywnej kontroli przed jazdą |
+| Zmiana statusu zgłoszenia | zgłaszający | Kierownik zmienia status usterki |
 
 ### CRON
 
