@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Query\ForkliftFilter;
+use App\Security\Ability;
 
 /**
  * @var \App\View\View $this
@@ -33,6 +34,10 @@ foreach (ForkliftFilter::SORTS as $sort) {
 ?>
 <section aria-labelledby="forklifts-title">
     <h1 id="forklifts-title"><?= $this->t('forklifts.title') ?></h1>
+
+    <?php if ($this->can(Ability::ManageFleet)): ?>
+        <p><a class="button button--primary" href="/admin/forklifts/new"><?= $this->t('admin.forklifts.create_action') ?></a></p>
+    <?php endif; ?>
 
     <form class="filters" method="get" action="/forklifts" role="search" aria-label="<?= $this->t('filters.label') ?>">
         <div class="form-field">

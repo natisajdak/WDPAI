@@ -15,6 +15,9 @@ $user = $this->currentUser();
                 <li><a href="/forklifts"><?= $this->t('nav.forklifts') ?></a></li>
                 <li><a href="/reservations"><?= $this->t('nav.reservations') ?></a></li>
                 <li><a href="/faults"><?= $this->t('nav.faults') ?></a></li>
+                <?php if ($this->can(Ability::ViewReports)): ?>
+                    <li><a href="/admin/reports"><?= $this->t('nav.reports') ?></a></li>
+                <?php endif; ?>
                 <?php if ($this->can(Ability::ManageUsers)): ?>
                     <li><a href="/admin/users"><?= $this->t('nav.users') ?></a></li>
                 <?php endif; ?>

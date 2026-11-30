@@ -30,6 +30,10 @@ use App\Security\Ability;
             <li><a class="button button--ghost" href="<?= $this->url('/faults/new', ['forklift' => $forklift->id]) ?>"><?= $this->t('fault.report_action') ?></a></li>
         <?php endif; ?>
         <li><a href="<?= $this->url('/faults', ['forklift' => $forklift->id]) ?>"><?= $this->t('fault.forklift_faults', ['count' => $forklift->openFaultsCount]) ?></a></li>
+        <?php if ($this->can(Ability::ManageFleet)): ?>
+            <li><a class="button button--ghost" href="<?= $this->url('/admin/forklifts/' . $forklift->id . '/edit') ?>"><?= $this->t('admin.forklifts.edit_action') ?></a></li>
+            <li><a class="button button--ghost" href="<?= $this->url('/admin/forklifts/' . $forklift->id . '/udt') ?>"><?= $this->t('udt.manage_action') ?></a></li>
+        <?php endif; ?>
     </ul>
 
     <?= $this->partial('partials/availability', ['forklift' => $forklift, 'today' => $today]) ?>
@@ -57,30 +61,6 @@ use App\Security\Ability;
     <section aria-labelledby="udt-title">
         <h2 id="udt-title"><?= $this->t('forklift.udt_history') ?></h2>
 
-        <?php if ($inspections === []): ?>
-            <p class="empty-state"><?= $this->t('forklift.udt_none') ?></p>
-        <?php else: ?>
-            <table class="data-table">
-                <caption class="visually-hidden"><?= $this->t('forklift.udt_history') ?></caption>
-                <thead>
-                    <tr>
-                        <th scope="col"><?= $this->t('forklift.udt.protocol') ?></th>
-                        <th scope="col"><?= $this->t('forklift.udt.date') ?></th>
-                        <th scope="col"><?= $this->t('forklift.udt.valid_until') ?></th>
-                        <th scope="col"><?= $this->t('forklift.udt.notes') ?></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($inspections as $inspection): ?>
-                        <tr>
-                            <th scope="row"><?= $this->e($inspection->protocolNumber) ?></th>
-                            <td><?= $this->date($inspection->inspectionDate) ?></td>
-                            <td><?= $this->date($inspection->validUntil) ?></td>
-                            <td><?= $this->e($inspection->notes ?? '–') ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        <?php endif; ?>
+        <?= $this->partial('partials/udt-table', ['inspections' => $inspections]) ?>
     </section>
 </article>
