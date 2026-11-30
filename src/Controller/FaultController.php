@@ -7,7 +7,7 @@ namespace App\Controller;
 use App\Domain\Enum\FaultSeverity;
 use App\Domain\Enum\FaultStatus;
 use App\Domain\Exception\EntityNotFoundException;
-use App\Domain\Exception\FaultRuleException;
+use App\Domain\Exception\FieldRuleException;
 use App\Domain\Query\FaultFilter;
 use App\Domain\Query\InvalidFilterException;
 use App\Domain\ReadModel\ForkliftOverview;
@@ -102,7 +102,7 @@ final class FaultController extends AbstractController
                 FaultSeverity::from((string) $data['severity']),
                 UploadedFile::listFromRequest($request->files(), 'photos'),
             );
-        } catch (FaultRuleException $e) {
+        } catch (FieldRuleException $e) {
             return $this->renderForm($forklift, [$e->field => $this->translator->trans($e->messageKey, $e->params)], $data, 422);
         } catch (EntityNotFoundException $e) {
             throw new NotFoundException($e->messageKey);

@@ -9,7 +9,7 @@ use App\Domain\Enum\ReservationStatus;
 use App\Domain\Enum\Role;
 use App\Domain\Exception\EntityNotFoundException;
 use App\Domain\Exception\StateConflictException;
-use App\Domain\Exception\ReservationRuleException;
+use App\Domain\Exception\FieldRuleException;
 use App\Domain\Policy\ReservationPolicy;
 use App\Http\Exception\ForbiddenException;
 use App\Security\Authorization;
@@ -129,8 +129,8 @@ final class ReservationServiceTest extends TestCase
     {
         try {
             $this->service->create(TestUsers::make(), 1, $this->at('2026-10-20 10:00'), $this->at('2026-10-20 10:10'));
-            self::fail('Oczekiwano ReservationRuleException.');
-        } catch (ReservationRuleException $e) {
+            self::fail('Oczekiwano FieldRuleException.');
+        } catch (FieldRuleException $e) {
             self::assertSame('ends_at', $e->field);
             self::assertSame(0, $this->transactions->transactions);
         }

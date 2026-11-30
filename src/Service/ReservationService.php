@@ -11,7 +11,7 @@ use App\Domain\Entity\User;
 use App\Domain\Enum\ForkliftStatus;
 use App\Domain\Exception\EntityNotFoundException;
 use App\Domain\Exception\StateConflictException;
-use App\Domain\Exception\ReservationRuleException;
+use App\Domain\Exception\FieldRuleException;
 use App\Domain\Policy\ReservationPolicy;
 use App\Domain\Query\ReservationScope;
 use App\Domain\ReadModel\BusySlot;
@@ -40,7 +40,7 @@ final class ReservationService
     }
 
     /**
-     * @throws ReservationRuleException termin łamie reguły (za krótki, w przeszłości…)
+     * @throws FieldRuleException termin łamie reguły (za krótki, w przeszłości…)
      * @throws StateConflictException wózek niedostępny, termin zajęty albo operator ma inną rezerwację
      * @throws EntityNotFoundException wózek nie istnieje
      */

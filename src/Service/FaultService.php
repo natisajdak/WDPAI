@@ -12,7 +12,7 @@ use App\Domain\Enum\FaultSeverity;
 use App\Domain\Enum\FaultStatus;
 use App\Domain\Enum\ForkliftStatus;
 use App\Domain\Exception\EntityNotFoundException;
-use App\Domain\Exception\FaultRuleException;
+use App\Domain\Exception\FieldRuleException;
 use App\Domain\Exception\StateConflictException;
 use App\Domain\Query\FaultFilter;
 use App\Domain\ReadModel\FaultView;
@@ -50,7 +50,7 @@ final class FaultService
 
     /**
      * @param list<UploadedFile> $photos
-     * @throws FaultRuleException odrzucone zdjęcie
+     * @throws FieldRuleException odrzucone zdjęcie
      * @throws EntityNotFoundException wózek nie istnieje
      */
     public function report(User $reporter, int $forkliftId, string $title, string $description, FaultSeverity $severity, array $photos): FaultView
@@ -60,7 +60,7 @@ final class FaultService
         try {
             $validated = $this->uploadPolicy->validateAll($photos);
         } catch (UploadRejectedException $e) {
-            throw new FaultRuleException('photos', $e->messageKey, $e->params);
+            throw new FieldRuleException('photos', $e->messageKey, $e->params);
         }
 
         // Pliki zapisujemy przed transakcją; jeśli zapis w bazie się nie uda, usuwamy je, żeby nie zostały sieroty.
@@ -104,7 +104,7 @@ final class FaultService
      * Zmiana statusu przez kierownika. Zamknięcie ostatniej otwartej usterki krytycznej przywraca wózek do pracy.
      *
      * @throws StateConflictException niedozwolone przejście statusu (409)
-     * @throws FaultRuleException brak notatki przy zamknięciu (422)
+     * @throws FieldRuleException brak notatki przy zamknięciu (422)
      */
     public function changeStatus(User $manager, int $faultId, FaultStatus $target, ?string $note): StatusChangeResult
     {
@@ -116,7 +116,7 @@ final class FaultService
         }
 
         if ($target->isClosed() && ($note === null || trim($note) === '')) {
-            throw new FaultRuleException('resolution_note', 'fault.error.note_required');
+            throw new FieldRuleException('resolution_note', 'fault.error.note_required');
         }
 
         $restored = $this->transactions->transactional(function () use ($manager, $fault, $target, $note): bool {

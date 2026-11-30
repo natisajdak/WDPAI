@@ -9,7 +9,7 @@ use App\Domain\Enum\FaultSeverity;
 use App\Domain\Enum\FaultStatus;
 use App\Domain\Enum\ForkliftStatus;
 use App\Domain\Enum\Role;
-use App\Domain\Exception\FaultRuleException;
+use App\Domain\Exception\FieldRuleException;
 use App\Domain\Exception\StateConflictException;
 use App\Domain\Query\FaultFilter;
 use App\Http\Exception\ForbiddenException;
@@ -85,8 +85,8 @@ final class FaultServiceTest extends TestCase
             $this->service->report(TestUsers::make(id: 2), 1, 'Tytuł', 'Opis usterki', FaultSeverity::Low, [
                 new UploadedFile('zdjecie.jpg', $fake, (int) filesize($fake), UPLOAD_ERR_OK),
             ]);
-            self::fail('Oczekiwano FaultRuleException.');
-        } catch (FaultRuleException $e) {
+            self::fail('Oczekiwano FieldRuleException.');
+        } catch (FieldRuleException $e) {
             self::assertSame('photos', $e->field);
             self::assertSame('upload.error.type', $e->messageKey);
             self::assertSame([], $this->faults->created);
@@ -131,7 +131,7 @@ final class FaultServiceTest extends TestCase
     {
         $faultId = $this->faults->addOpen(1, 2, FaultSeverity::Low);
 
-        $this->expectException(FaultRuleException::class);
+        $this->expectException(FieldRuleException::class);
 
         $this->service->changeStatus($this->manager(), $faultId, FaultStatus::Rejected, '  ');
     }

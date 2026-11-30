@@ -7,7 +7,7 @@ namespace App\Controller\Api;
 use App\Controller\AbstractController;
 use App\Domain\Enum\FaultStatus;
 use App\Domain\Exception\EntityNotFoundException;
-use App\Domain\Exception\FaultRuleException;
+use App\Domain\Exception\FieldRuleException;
 use App\Domain\Exception\StateConflictException;
 use App\Http\Exception\ConflictException;
 use App\Http\Exception\NotFoundException;
@@ -53,7 +53,7 @@ final class FaultApiController extends AbstractController
                 FaultStatus::from((string) $data['status']),
                 $data['resolution_note'] === null ? null : (string) $data['resolution_note'],
             );
-        } catch (FaultRuleException $e) {
+        } catch (FieldRuleException $e) {
             throw new ValidationException([$e->field => $this->translator->trans($e->messageKey, $e->params)]);
         } catch (StateConflictException $e) {
             throw new ConflictException($e->messageKey);

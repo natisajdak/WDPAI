@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domain;
 
-use App\Domain\Exception\ReservationRuleException;
+use App\Domain\Exception\FieldRuleException;
 use App\Domain\Policy\ReservationPolicy;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -45,8 +45,8 @@ final class ReservationPolicyTest extends TestCase
     {
         try {
             (new ReservationPolicy())->period($this->at($start), $this->at($end), $this->at(self::NOW));
-            self::fail('Oczekiwano ReservationRuleException.');
-        } catch (ReservationRuleException $e) {
+            self::fail('Oczekiwano FieldRuleException.');
+        } catch (FieldRuleException $e) {
             self::assertSame($field, $e->field);
             self::assertSame($messageKey, $e->messageKey);
         }

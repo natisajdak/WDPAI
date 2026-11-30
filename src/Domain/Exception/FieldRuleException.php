@@ -7,10 +7,10 @@ namespace App\Domain\Exception;
 use RuntimeException;
 
 /**
- * Niepoprawne dane zgłoszenia albo zmiany statusu dotyczące konkretnego pola (422),
- * np. odrzucone zdjęcie albo brak notatki przy zamknięciu usterki.
+ * Dane łamią regułę biznesową dotyczącą konkretnego pola formularza (422), np. rezerwacja za krótka,
+ * odrzucone zdjęcie, brak notatki przy zamknięciu usterki albo data ważności UDT przed datą badania.
  */
-final class FaultRuleException extends RuntimeException
+final class FieldRuleException extends RuntimeException
 {
     /**
      * @param array<string, string|int> $params
