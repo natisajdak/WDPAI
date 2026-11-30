@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Controller\Admin\ForkliftAdminController;
+use App\Controller\Admin\ReportController;
 use App\Controller\Admin\UserAdminController;
 use App\Controller\Api\AvailabilityController;
 use App\Controller\Api\FaultApiController;
@@ -63,7 +65,21 @@ return static function (Router $router): void {
 
         // Panel kierownika. Rola jest sprawdzana w backendzie, nie tylko przez ukrycie linków.
         $auth->group('/admin', [RoleMiddleware::class . ':ADMIN'], static function (Router $admin): void {
+            $admin->get('/forklifts/new', [ForkliftAdminController::class, 'create']);
+            $admin->post('/forklifts', [ForkliftAdminController::class, 'store']);
+            $admin->get('/forklifts/{id}/edit', [ForkliftAdminController::class, 'edit']);
+            $admin->post('/forklifts/{id}', [ForkliftAdminController::class, 'update']);
+            $admin->get('/forklifts/{id}/udt', [ForkliftAdminController::class, 'inspections']);
+            $admin->post('/forklifts/{id}/udt', [ForkliftAdminController::class, 'storeInspection']);
+
             $admin->get('/users', [UserAdminController::class, 'index']);
+            $admin->get('/users/new', [UserAdminController::class, 'create']);
+            $admin->post('/users', [UserAdminController::class, 'store']);
+            $admin->post('/users/{id}/toggle-active', [UserAdminController::class, 'toggleActive']);
+
+            $admin->get('/reports', [ReportController::class, 'index']);
+            // Wyrażenie regularne w trasie: rok z 4 cyfr, miesiąc 01–12. Inne wartości dają 404.
+            $admin->get('/reports/{year:\d{4}}/{month:0[1-9]|1[0-2]}', [ReportController::class, 'monthly']);
         });
     });
 };
