@@ -6,6 +6,8 @@ namespace Tests\Fake;
 
 use App\Domain\Entity\User;
 use App\Domain\Enum\Role;
+use App\Domain\Exception\DuplicateValueException;
+use App\Domain\ValueObject\NewUser;
 use App\Repository\Contract\UserRepositoryInterface;
 use DateTimeImmutable;
 
@@ -69,5 +71,23 @@ final class InMemoryUserRepository implements UserRepositoryInterface
     public function updateLocale(int $userId, string $locale): void
     {
         $this->locales[$userId] = $locale;
+    }
+
+    public function create(NewUser $user): int
+    {
+        if ($this->findByEmail($user->email) !== null) {
+            throw new DuplicateValueException('email');
+        }
+
+        $id = max([0, ...array_keys($this->users)]) + 1;
+        $this->users[$id] = new User($id, $user->role, $user->email, null, $user->firstName, $user->lastName, $user->locale, true, new DateTimeImmutable('2026-10-20'), null);
+
+        return $id;
+    }
+
+    public function setActive(int $userId, bool $active): void
+    {
+        $u = $this->users[$userId];
+        $this->users[$userId] = new User($u->id, $u->role, $u->email, $u->passwordHash, $u->firstName, $u->lastName, $u->locale, $active, $u->createdAt, $u->lastLoginAt);
     }
 }

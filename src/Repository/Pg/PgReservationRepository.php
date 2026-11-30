@@ -154,6 +154,27 @@ final class PgReservationRepository implements ReservationRepositoryInterface
         );
     }
 
+    public function cancelFutureForForklift(int $forkliftId, DateTimeImmutable $now): int
+    {
+        return $this->cancelFuture('forklift_id', $forkliftId, $now);
+    }
+
+    public function cancelFutureForUser(int $userId, DateTimeImmutable $now): int
+    {
+        return $this->cancelFuture('user_id', $userId, $now);
+    }
+
+    /**
+     * @param 'forklift_id'|'user_id' $column nazwa kolumny ze stałej w kodzie, nigdy z danych użytkownika
+     */
+    private function cancelFuture(string $column, int $id, DateTimeImmutable $now): int
+    {
+        return $this->database->execute(
+            "UPDATE reservations SET status = 'CANCELLED', cancelled_at = :now WHERE {$column} = :id AND status = 'ACTIVE' AND starts_at > :now",
+            ['now' => $now, 'id' => $id],
+        );
+    }
+
     /**
      * @param array<string, mixed> $row
      */

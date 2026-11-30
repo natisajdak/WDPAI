@@ -92,6 +92,33 @@ final class InMemoryReservationRepository implements ReservationRepositoryInterf
         $this->reservations[$id] = new Reservation($r->id, $r->forkliftId, $r->userId, $r->period, ReservationStatus::Cancelled, $r->createdAt, $at);
     }
 
+    public function cancelFutureForForklift(int $forkliftId, DateTimeImmutable $now): int
+    {
+        return $this->cancelWhere(static fn (Reservation $r): bool => $r->forkliftId === $forkliftId, $now);
+    }
+
+    public function cancelFutureForUser(int $userId, DateTimeImmutable $now): int
+    {
+        return $this->cancelWhere(static fn (Reservation $r): bool => $r->userId === $userId, $now);
+    }
+
+    /**
+     * @param callable(Reservation): bool $matches
+     */
+    private function cancelWhere(callable $matches, DateTimeImmutable $now): int
+    {
+        $count = 0;
+
+        foreach ($this->reservations as $reservation) {
+            if ($matches($reservation) && $reservation->status === ReservationStatus::Active && $reservation->period->start > $now) {
+                $this->cancel($reservation->id, $now);
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
     /**
      * @return list<Reservation>
      */

@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Repository\Pg;
 
 use App\Database\Database;
+use App\Database\UniqueViolation;
 use App\Domain\Entity\TechnicalInspection;
+use App\Domain\ValueObject\NewTechnicalInspection;
 use App\Repository\Contract\TechnicalInspectionRepositoryInterface;
 use DateTimeImmutable;
+use PDOException;
 
 final class PgTechnicalInspectionRepository implements TechnicalInspectionRepositoryInterface
 {
@@ -38,5 +41,27 @@ final class PgTechnicalInspectionRepository implements TechnicalInspectionReposi
             ),
             $rows,
         );
+    }
+
+    public function create(NewTechnicalInspection $inspection): int
+    {
+        try {
+            return (int) $this->database->fetchValue(
+                <<<'SQL'
+                    INSERT INTO technical_inspections (forklift_id, inspection_date, valid_until, protocol_number, notes)
+                    VALUES (:forklift_id, CAST(:inspection_date AS date), CAST(:valid_until AS date), :protocol_number, :notes)
+                    RETURNING id
+                    SQL,
+                [
+                    'forklift_id' => $inspection->forkliftId,
+                    'inspection_date' => $inspection->inspectionDate->format('Y-m-d'),
+                    'valid_until' => $inspection->validUntil->format('Y-m-d'),
+                    'protocol_number' => $inspection->protocolNumber,
+                    'notes' => $inspection->notes,
+                ],
+            );
+        } catch (PDOException $e) {
+            UniqueViolation::rethrow($e, ['technical_inspections_protocol_number_key' => 'protocol_number']);
+        }
     }
 }

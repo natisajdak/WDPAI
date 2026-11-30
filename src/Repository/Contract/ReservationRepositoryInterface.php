@@ -50,4 +50,16 @@ interface ReservationRepositoryInterface
     public function findViews(?int $userId, ReservationScope $scope, DateTimeImmutable $now, ?int $limit = null): array;
 
     public function cancel(int $id, DateTimeImmutable $at): void;
+
+    /**
+     * Anuluje aktywne rezerwacje wózka, które jeszcze się nie zaczęły (wózek wyłączony albo wycofany).
+     *
+     * @return int liczba anulowanych rezerwacji
+     */
+    public function cancelFutureForForklift(int $forkliftId, DateTimeImmutable $now): int;
+
+    /**
+     * Anuluje przyszłe rezerwacje użytkownika (konto dezaktywowane).
+     */
+    public function cancelFutureForUser(int $userId, DateTimeImmutable $now): int;
 }

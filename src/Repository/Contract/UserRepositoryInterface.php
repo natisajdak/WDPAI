@@ -6,6 +6,8 @@ namespace App\Repository\Contract;
 
 use App\Domain\Entity\User;
 use App\Domain\Enum\Role;
+use App\Domain\Exception\DuplicateValueException;
+use App\Domain\ValueObject\NewUser;
 use DateTimeImmutable;
 
 interface UserRepositoryInterface
@@ -34,4 +36,11 @@ interface UserRepositoryInterface
     public function updatePasswordHash(int $userId, string $passwordHash): void;
 
     public function updateLocale(int $userId, string $locale): void;
+
+    /**
+     * @throws DuplicateValueException adres e-mail jest już zajęty
+     */
+    public function create(NewUser $user): int;
+
+    public function setActive(int $userId, bool $active): void;
 }

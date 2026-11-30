@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Repository\Pg;
 
 use App\Database\Database;
+use App\Database\UniqueViolation;
 use App\Domain\Entity\User;
 use App\Domain\Enum\Role;
+use App\Domain\ValueObject\NewUser;
 use App\Repository\Contract\UserRepositoryInterface;
 use DateTimeImmutable;
+use PDOException;
 
 final class PgUserRepository implements UserRepositoryInterface
 {
@@ -65,6 +68,33 @@ final class PgUserRepository implements UserRepositoryInterface
     public function updateLocale(int $userId, string $locale): void
     {
         $this->database->execute('UPDATE users SET locale = :locale WHERE id = :id', ['locale' => $locale, 'id' => $userId]);
+    }
+
+    public function create(NewUser $user): int
+    {
+        try {
+            return (int) $this->database->fetchValue(
+                <<<'SQL'
+                    INSERT INTO users (role_id, email, first_name, last_name, locale)
+                    VALUES ((SELECT id FROM roles WHERE code = :role), :email, :first_name, :last_name, :locale)
+                    RETURNING id
+                    SQL,
+                [
+                    'role' => $user->role,
+                    'email' => $user->email,
+                    'first_name' => $user->firstName,
+                    'last_name' => $user->lastName,
+                    'locale' => $user->locale,
+                ],
+            );
+        } catch (PDOException $e) {
+            UniqueViolation::rethrow($e, ['users_email_key' => 'email']);
+        }
+    }
+
+    public function setActive(int $userId, bool $active): void
+    {
+        $this->database->execute('UPDATE users SET is_active = :active WHERE id = :id', ['active' => $active, 'id' => $userId]);
     }
 
     /**
