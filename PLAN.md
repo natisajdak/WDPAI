@@ -662,11 +662,13 @@ Tych rzeczy nie da się porządnie dorobić na końcu, więc obowiązują od poc
 - [ ] Przykładowe zdjęcia w danych demo (`database/seed-uploads/`): odłożone, zdjęcia dodaje się na demo przez formularz
 
 ### Etap 9: Panel admina `[K22]` `[K23]` `[K25]`
-- [ ] Wózki: lista, dodawanie, edycja, zmiana statusu (`RETIRED` zamiast usuwania)
-- [ ] Badania UDT: lista dla wózka, dodanie nowego badania
-- [ ] Użytkownicy: lista, nowe konto (operator/admin) z e-mailem „ustaw hasło” (ten sam mechanizm tokenów co reset hasła), aktywacja i dezaktywacja
-- [ ] Raport miesięczny `/admin/reports/{yyyy}/{mm}` z widoku `v_monthly_usage` oraz nawigacją do poprzedniego i następnego miesiąca
-- [ ] Log CRON `/admin/cron-runs`
+- [x] Wózki: dodawanie i edycja (`/admin/forklifts/new`, `/admin/forklifts/{id}/edit`), kod wózka z reguły `Pattern`, unikalność kodu i numeru seryjnego pilnowana przez bazę (`UniqueViolation` → błąd pola)
+- [x] Zmiana statusu: wycofanie lub wyłączenie anuluje przyszłe rezerwacje w tej samej transakcji, przywrócenie zablokowane przy otwartych usterkach krytycznych, `RETIRED` zamiast usuwania
+- [x] Badania UDT (`/admin/forklifts/{id}/udt`): historia i dodawanie, data nie z przyszłości, ważność po dacie badania, unikalny numer protokołu
+- [x] Użytkownicy: nowe konto bez hasła + e-mail powitalny z linkiem ważnym 72 h (ten sam mechanizm tokenów co reset hasła), aktywacja i dezaktywacja z anulowaniem przyszłych rezerwacji, zakaz dezaktywacji własnego konta
+- [x] Raport miesięczny `/admin/reports/{year:\d{4}}/{month:0[1-9]|1[0-2]}` z widoku `v_monthly_usage`, sumy i nawigacja między miesiącami, `/admin/reports` przekierowuje na bieżący miesiąc
+- [ ] Log CRON `/admin/cron-runs` (przeniesiony do etapu 10)
+- [x] Refaktoryzacja: wspólny `FieldRuleException` zamiast osobnych wyjątków dla rezerwacji i usterek, wspólny partial tabeli UDT
 
 ### Etap 10: CRON `[K32]` `[K33]`
 - [ ] `bin/console.php` uruchamia zadanie po nazwie. Nieznana nazwa zwraca kod wyjścia 1

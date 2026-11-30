@@ -268,6 +268,13 @@ Nieistniejąca ścieżka zwraca **404**. Istniejąca ścieżka z inną metodą z
 | POST | `/api/reservations` | `Api\ReservationApiController::store` | OPERATOR | **Fetch POST**: rezerwacja (JSON). 201, 403 dla kierownika, 404, 409 przy konflikcie, 422 przy błędnych danych |
 | GET | `/api/me` | `Api\MeController::show` | zalogowany | Dane zalogowanego użytkownika (JSON). Bez sesji zwraca 401 |
 | GET | `/admin/users` | `Admin\UserAdminController::index` | ADMIN | Lista kont. Operator dostaje 403 |
+| GET, POST | `/admin/users/new`, `/admin/users` | `Admin\UserAdminController` | ADMIN | Nowe konto bez hasła i e-mail powitalny z linkiem do ustawienia hasła |
+| POST | `/admin/users/{id}/toggle-active` | `Admin\UserAdminController::toggleActive` | ADMIN | Aktywacja albo dezaktywacja (anuluje przyszłe rezerwacje) |
+| GET, POST | `/admin/forklifts/new`, `/admin/forklifts` | `Admin\ForkliftAdminController` | ADMIN | Dodanie wózka |
+| GET, POST | `/admin/forklifts/{id}/edit`, `/admin/forklifts/{id}` | `Admin\ForkliftAdminController` | ADMIN | Edycja i zmiana statusu (wycofanie anuluje przyszłe rezerwacje) |
+| GET, POST | `/admin/forklifts/{id}/udt` | `Admin\ForkliftAdminController` | ADMIN | Historia i dodawanie badań UDT |
+| GET | `/admin/reports` | `Admin\ReportController::index` | ADMIN | Przekierowanie na bieżący miesiąc |
+| GET | `/admin/reports/{year:\d{4}}/{month:0[1-9]\|1[0-2]}` | `Admin\ReportController::monthly` | ADMIN | **Regex w trasie**: raport miesięczny z widoku `v_monthly_usage`. `2026/13` daje 404 |
 
 **Kontrola dostępu:** gość wchodzący na stronę chronioną jest przekierowany do `/login`, a po zalogowaniu wraca pod zapamiętany adres. Na ścieżkach `/api/*` dostaje 401. Zalogowany użytkownik bez wymaganej roli dostaje 403 niezależnie od tego, czy link był widoczny w menu.
 
@@ -419,6 +426,7 @@ docker compose exec app composer lint
 | `InspectionPolicyTest`, `InspectionServiceTest` | Okno kontroli (30 min przed startem do końca), usterka CRITICAL lub MEDIUM z kontroli w jednej transakcji, kontrola tylko raz, uprawnienia właściciela i kierownika |
 | `UploadPolicyTest` | Prawdziwy JPG i PNG; odrzucenie skryptu PHP udającego JPG, PNG z rozszerzeniem `.jpg`, JPG z rozszerzeniem `.php`, zbyt dużego pliku, błędów PHP i zbyt wielu plików; bezpieczna nazwa do wyświetlenia |
 | `FaultServiceTest` | Powiadomienie kierowników, odrzucone zdjęcie przed zapisem, przywrócenie wózka po zamknięciu ostatniej usterki krytycznej, niedozwolone przejścia, notatka przy zamknięciu, uprawnienia operatora |
+| `ForkliftAdminServiceTest`, `UserServiceTest`, `MonthlyReportTest` | Duplikat kodu, anulowanie przyszłych rezerwacji przy wycofaniu, blokada przywrócenia przy usterce krytycznej, reguły dat UDT; konto bez hasła z e-mailem powitalnym, dezaktywacja z anulowaniem rezerwacji, zakaz dezaktywacji siebie; sumy raportu |
 | `ReservationServiceTest` | Rezerwacja w transakcji z blokadą wózka, konflikt terminu, wózek wyłączony, UDT wygasające przed końcem, operator na dwóch wózkach naraz, anulowanie przez właściciela, obcego operatora i kierownika |
 
 ## Rezerwacje i Fetch API
@@ -495,6 +503,17 @@ stateDiagram-v2
 | Zdjęcie wysyła PHP po sprawdzeniu uprawnień (`/fault-photos/{id}`), z `X-Content-Type-Options: nosniff` | [FaultPhotoController](src/Controller/FaultPhotoController.php) |
 | Ochrona przed `../` przy odczycie pliku | `FileStorage::absolutePath()` |
 
+## Panel kierownika
+
+| Funkcja | Gdzie | Reguły |
+|---|---|---|
+| Dodawanie i edycja wózków | „Dodaj wózek” na liście wózków, „Edytuj wózek” na stronie wózka | Kod `WD-09` (wielkie litery, cyfry, myślnik), unikalny kod i numer seryjny (ograniczenia `UNIQUE` w bazie) |
+| Zmiana statusu wózka | formularz edycji | Wyłączenie lub wycofanie anuluje przyszłe rezerwacje (transakcja). Wózka z otwartą usterką krytyczną nie da się przywrócić. Wózki wycofujemy, nie usuwamy (historia, `ON DELETE RESTRICT`) |
+| Badania UDT | „Badania UDT” na stronie wózka | Data nie z przyszłości, ważność po dacie badania, unikalny numer protokołu |
+| Konta | „Użytkownicy” → „Dodaj konto” | Konto bez hasła. Pracownik ustawia hasło sam z linku w e-mailu. Kierownik nigdy nie zna cudzego hasła |
+| Dezaktywacja konta | lista użytkowników | Sesja wygasa przy najbliższym żądaniu, przyszłe rezerwacje są anulowane. Nie można dezaktywować siebie |
+| Raport miesięczny | „Raport” w menu | Zakończone rezerwacje, godziny pracy i usterki dla każdego wózka (widok `v_monthly_usage`) |
+
 ## Logowanie, sesja i role
 
 | Mechanizm | Implementacja |
@@ -528,6 +547,7 @@ Lokalnie wszystkie wiadomości trafiają do Mailpit: http://localhost:8025. Żeb
 | Link do ustawienia nowego hasła | użytkownik | Formularz „Nie pamiętasz hasła?” |
 | Nowe zgłoszenie usterki | wszyscy aktywni kierownicy | Zgłoszenie z formularza albo z negatywnej kontroli przed jazdą |
 | Zmiana statusu zgłoszenia | zgłaszający | Kierownik zmienia status usterki |
+| Konto gotowe: ustaw hasło (link ważny 72 h) | nowy użytkownik | Kierownik zakłada konto |
 
 ### CRON
 
