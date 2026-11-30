@@ -17,12 +17,15 @@ use App\Repository\Contract\UserRepositoryInterface;
 use App\Security\PasswordHasher;
 
 /**
- * Reset hasła linkiem z jednorazowym tokenem. W bazie jest tylko SHA-256 tokenu,
- * więc wyciek bazy nie pozwala przejąć konta przez niewykorzystany link.
+ * Ustawianie hasła linkiem z jednorazowym tokenem: reset hasła oraz pierwsze hasło nowego konta.
+ * W bazie jest tylko SHA-256 tokenu, więc wyciek bazy nie pozwala przejąć konta przez niewykorzystany link.
  */
 final class PasswordResetService
 {
     public const TOKEN_TTL_MINUTES = 60;
+
+    /** Nowy pracownik może odebrać e-mail dopiero następnego dnia, więc link powitalny żyje dłużej. */
+    public const WELCOME_TOKEN_TTL_MINUTES = 72 * 60;
 
     public function __construct(
         private readonly UserRepositoryInterface $users,
@@ -48,7 +51,15 @@ final class PasswordResetService
             return;
         }
 
-        $this->sendLink($user);
+        $this->sendLink($user, 'mail.password_reset.subject', 'emails/password-reset', self::TOKEN_TTL_MINUTES);
+    }
+
+    /**
+     * E-mail powitalny dla konta założonego przez kierownika (konto nie ma jeszcze hasła).
+     */
+    public function sendWelcome(User $user): void
+    {
+        $this->sendLink($user, 'mail.account_created.subject', 'emails/account-created', self::WELCOME_TOKEN_TTL_MINUTES);
     }
 
     public function isTokenValid(string $token): bool
@@ -68,26 +79,27 @@ final class PasswordResetService
         });
     }
 
-    private function sendLink(User $user): void
+    private function sendLink(User $user, string $subjectKey, string $template, int $ttlMinutes): void
     {
         $now = $this->clock->now();
         $token = bin2hex(random_bytes(32));
 
-        $this->transactions->transactional(function () use ($user, $token, $now): void {
+        $this->transactions->transactional(function () use ($user, $token, $now, $ttlMinutes): void {
             $this->tokens->invalidateForUser($user->id, $now);
-            $this->tokens->create($user->id, hash('sha256', $token), $now->modify(sprintf('+%d minutes', self::TOKEN_TTL_MINUTES)));
+            $this->tokens->create($user->id, hash('sha256', $token), $now->modify(sprintf('+%d minutes', $ttlMinutes)));
         });
 
         $message = $this->composer->compose(
             $user->email,
             $user->fullName(),
             $user->locale,
-            'mail.password_reset.subject',
-            'emails/password-reset',
+            $subjectKey,
+            $template,
             [
                 'name' => $user->firstName,
                 'link' => rtrim($this->appUrl, '/') . '/reset-password?token=' . $token,
-                'minutes' => self::TOKEN_TTL_MINUTES,
+                'minutes' => $ttlMinutes,
+                'hours' => intdiv($ttlMinutes, 60),
             ],
         );
 
