@@ -26,6 +26,10 @@ return [
         'secure' => Env::bool('SESSION_SECURE'),
         'lifetime' => Env::int('SESSION_LIFETIME', 7200),
     ],
+    'udt' => [
+        // Ile dni przed końcem ważności badania wysłać przypomnienie, np. "30,7".
+        'reminder_days' => array_map('intval', explode(',', Env::string('UDT_REMINDER_DAYS', '30,7'))),
+    ],
     'upload' => [
         'max_bytes' => Env::int('UPLOAD_MAX_BYTES', 5 * 1024 * 1024),
     ],
