@@ -6,6 +6,12 @@ use App\Core\Clock;
 use App\Core\Config;
 use App\Core\Container;
 use App\Core\SystemClock;
+use App\Cron\CronJobRegistry;
+use App\Cron\CronRunRepositoryInterface;
+use App\Cron\Job\CompleteReservationsJob;
+use App\Cron\Job\PurgeExpiredDataJob;
+use App\Cron\Job\UdtReminderJob;
+use App\Cron\PgCronRunRepository;
 use App\Database\Database;
 use App\Database\TransactionRunner;
 use App\Http\ErrorResponder;
@@ -33,6 +39,7 @@ use App\Repository\Contract\PasswordResetTokenRepositoryInterface;
 use App\Repository\Contract\ReportRepositoryInterface;
 use App\Repository\Contract\ReservationRepositoryInterface;
 use App\Repository\Contract\TechnicalInspectionRepositoryInterface;
+use App\Repository\Contract\UdtReminderRepositoryInterface;
 use App\Repository\Contract\UserRepositoryInterface;
 use App\Repository\Contract\WarehouseRepositoryInterface;
 use App\Repository\Pg\PgChecklistRepository;
@@ -45,6 +52,7 @@ use App\Repository\Pg\PgPasswordResetTokenRepository;
 use App\Repository\Pg\PgReportRepository;
 use App\Repository\Pg\PgReservationRepository;
 use App\Repository\Pg\PgTechnicalInspectionRepository;
+use App\Repository\Pg\PgUdtReminderRepository;
 use App\Repository\Pg\PgUserRepository;
 use App\Repository\Pg\PgWarehouseRepository;
 use App\Security\Authorization;
@@ -76,6 +84,8 @@ return static function (Container $container, Config $config): void {
     $container->bind(FaultRepositoryInterface::class, PgFaultRepository::class);
     $container->bind(ForkliftAdminRepositoryInterface::class, PgForkliftAdminRepository::class);
     $container->bind(ReportRepositoryInterface::class, PgReportRepository::class);
+    $container->bind(UdtReminderRepositoryInterface::class, PgUdtReminderRepository::class);
+    $container->bind(CronRunRepositoryInterface::class, PgCronRunRepository::class);
     $container->bind(PasswordResetTokenRepositoryInterface::class, PgPasswordResetTokenRepository::class);
 
     // Infrastruktura z konfiguracją ze zmiennych środowiskowych
@@ -140,6 +150,24 @@ return static function (Container $container, Config $config): void {
     // Upload zdjęć
     $container->set(UploadPolicy::class, static fn (): UploadPolicy => new UploadPolicy($config->int('upload.max_bytes')));
     $container->set(FileStorage::class, static fn (): FileStorage => new FileStorage($config->string('paths.uploads')));
+
+    // Zadania cykliczne (bin/console.php i panel /admin/cron-runs)
+    $container->set(UdtReminderJob::class, static fn (Container $c): UdtReminderJob => new UdtReminderJob(
+        $c->get(UdtReminderRepositoryInterface::class),
+        $c->get(UserRepositoryInterface::class),
+        $c->get(MailerInterface::class),
+        $c->get(MailComposer::class),
+        $c->get(TransactionRunner::class),
+        $c->get(Clock::class),
+        $config->get('udt.reminder_days'),
+        $config->string('app.url'),
+    ));
+
+    $container->set(CronJobRegistry::class, static fn (Container $c): CronJobRegistry => new CronJobRegistry(
+        $c->get(CompleteReservationsJob::class),
+        $c->get(UdtReminderJob::class),
+        $c->get(PurgeExpiredDataJob::class),
+    ));
 
     // HTTP
     $container->set(ErrorResponder::class, static fn (Container $c): ErrorResponder => new ErrorResponder(

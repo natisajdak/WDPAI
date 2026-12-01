@@ -1,6 +1,12 @@
-# Harmonogram zadań cyklicznych (supercronic, strefa czasowa z TZ).
-# Zadania zostaną włączone w etapie 10, gdy powstanie bin/console.php:
-#
-# */15 * * * * php /var/www/html/bin/console.php cron:complete-reservations
-# 0 6 * * *    php /var/www/html/bin/console.php cron:udt-reminders
-# 0 3 * * *    php /var/www/html/bin/console.php cron:purge-tokens
+# Harmonogram zadań cyklicznych (supercronic, strefa czasowa z TZ = Europe/Warsaw).
+# Wynik każdego uruchomienia trafia do tabeli cron_runs (podgląd: /admin/cron-runs) i do `docker compose logs cron`.
+# Harmonogramy muszą być zgodne z metodą schedule() zadań (pilnuje tego test CrontabTest).
+
+# Zamykanie zakończonych rezerwacji (status COMPLETED)
+*/15 * * * * php /var/www/html/bin/console.php cron:complete-reservations
+
+# Przypomnienia e-mail o wygasających badaniach UDT (progi z UDT_REMINDER_DAYS)
+0 6 * * * php /var/www/html/bin/console.php cron:udt-reminders
+
+# Usuwanie wygasłych tokenów resetu hasła i starych prób logowania
+0 3 * * * php /var/www/html/bin/console.php cron:purge-expired
