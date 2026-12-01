@@ -273,6 +273,8 @@ Nieistniejąca ścieżka zwraca **404**. Istniejąca ścieżka z inną metodą z
 | GET, POST | `/admin/forklifts/new`, `/admin/forklifts` | `Admin\ForkliftAdminController` | ADMIN | Dodanie wózka |
 | GET, POST | `/admin/forklifts/{id}/edit`, `/admin/forklifts/{id}` | `Admin\ForkliftAdminController` | ADMIN | Edycja i zmiana statusu (wycofanie anuluje przyszłe rezerwacje) |
 | GET, POST | `/admin/forklifts/{id}/udt` | `Admin\ForkliftAdminController` | ADMIN | Historia i dodawanie badań UDT |
+| GET | `/admin/cron-runs` | `Admin\CronRunController::index` | ADMIN | Zadania cykliczne i historia uruchomień |
+| POST | `/admin/cron-runs/{job:[a-z-]+}/run` | `Admin\CronRunController::run` | ADMIN | Ręczne uruchomienie zadania (nieznane zadanie daje 404) |
 | GET | `/admin/reports` | `Admin\ReportController::index` | ADMIN | Przekierowanie na bieżący miesiąc |
 | GET | `/admin/reports/{year:\d{4}}/{month:0[1-9]\|1[0-2]}` | `Admin\ReportController::monthly` | ADMIN | **Regex w trasie**: raport miesięczny z widoku `v_monthly_usage`. `2026/13` daje 404 |
 
@@ -427,6 +429,7 @@ docker compose exec app composer lint
 | `UploadPolicyTest` | Prawdziwy JPG i PNG; odrzucenie skryptu PHP udającego JPG, PNG z rozszerzeniem `.jpg`, JPG z rozszerzeniem `.php`, zbyt dużego pliku, błędów PHP i zbyt wielu plików; bezpieczna nazwa do wyświetlenia |
 | `FaultServiceTest` | Powiadomienie kierowników, odrzucone zdjęcie przed zapisem, przywrócenie wózka po zamknięciu ostatniej usterki krytycznej, niedozwolone przejścia, notatka przy zamknięciu, uprawnienia operatora |
 | `ForkliftAdminServiceTest`, `UserServiceTest`, `MonthlyReportTest` | Duplikat kodu, anulowanie przyszłych rezerwacji przy wycofaniu, blokada przywrócenia przy usterce krytycznej, reguły dat UDT; konto bez hasła z e-mailem powitalnym, dezaktywacja z anulowaniem rezerwacji, zakaz dezaktywacji siebie; sumy raportu |
+| `UdtReminderJobTest`, `CronInfrastructureTest` | Jeden e-mail na aktywnego kierownika, brak duplikatów przy drugim uruchomieniu, drugie przypomnienie po progu 7 dni, wycofanie przy błędzie SMTP; zapis sukcesu i błędu w `cron_runs`, kody wyjścia konsoli, zgodność `docker/cron/crontab` z kodem |
 | `ReservationServiceTest` | Rezerwacja w transakcji z blokadą wózka, konflikt terminu, wózek wyłączony, UDT wygasające przed końcem, operator na dwóch wózkach naraz, anulowanie przez właściciela, obcego operatora i kierownika |
 
 ## Rezerwacje i Fetch API
@@ -548,10 +551,40 @@ Lokalnie wszystkie wiadomości trafiają do Mailpit: http://localhost:8025. Żeb
 | Nowe zgłoszenie usterki | wszyscy aktywni kierownicy | Zgłoszenie z formularza albo z negatywnej kontroli przed jazdą |
 | Zmiana statusu zgłoszenia | zgłaszający | Kierownik zmienia status usterki |
 | Konto gotowe: ustaw hasło (link ważny 72 h) | nowy użytkownik | Kierownik zakłada konto |
+| Wygasające badania UDT (lista wózków) | wszyscy aktywni kierownicy | Zadanie CRON `udt-reminders` |
 
 ### CRON
 
-*(w przygotowaniu: przypomnienia o badaniach UDT, zamykanie zakończonych rezerwacji, czyszczenie wygasłych tokenów)*
+Zadania uruchamia kontener `cron` (ten sam obraz PHP co aplikacja) przez [supercronic](https://github.com/aptible/supercronic), według harmonogramu z [docker/cron/crontab](docker/cron/crontab). Supercronic przekazuje zadaniom zmienne środowiskowe z `.env`, czego nie robi zwykły `crond`. Każde uruchomienie jest zapisywane w tabeli `cron_runs` (status, liczba rekordów, komunikat, czas) i na standardowym wyjściu, które trafia do `docker compose logs cron`.
+
+| Zadanie | Harmonogram | Co robi | Dlaczego można je bezpiecznie powtórzyć |
+|---|---|---|---|
+| `cron:udt-reminders` | codziennie 06:00 | E-mail do kierowników o badaniach UDT wygasających w ciągu 30 lub 7 dni (`UDT_REMINDER_DAYS`) | Para (badanie, próg) jest najpierw zapisywana w `udt_reminders` z `UNIQUE` i `ON CONFLICT DO NOTHING`. Ponowne uruchomienie nic nie wyśle. Błąd SMTP wycofuje transakcję, więc kolejne uruchomienie spróbuje ponownie |
+| `cron:complete-reservations` | co 15 minut | Rezerwacje po czasie dostają status `COMPLETED` (historia, raport) | Aktualizuje tylko aktywne rezerwacje po czasie, więc drugie uruchomienie nie znajdzie już nic do zmiany |
+| `cron:purge-expired` | codziennie 03:00 | Usuwa wygasłe lub użyte tokeny resetu hasła i próby logowania starsze niż 30 dni | Usuwa tylko rekordy spełniające warunek czasowy |
+
+Ręczne uruchomienie (np. na demo), w kontenerze crona, z tymi samymi zmiennymi środowiskowymi:
+
+```bash
+docker compose exec cron php bin/console.php cron:udt-reminders
+```
+
+Lista poleceń:
+
+```bash
+docker compose exec cron php bin/console.php
+```
+
+Wynik widać w trzech miejscach:
+- w panelu kierownika: **Zadania CRON** (`/admin/cron-runs`), gdzie jest też przycisk „Uruchom teraz”,
+- w Mailpit: http://localhost:8025 (przypomnienie UDT o wózku WD-05 z danych demo),
+- w logach: `docker compose logs cron`.
+
+Sprawdzenie składni harmonogramu:
+
+```bash
+docker compose exec cron supercronic -test /etc/supercronic/crontab
+```
 
 ## Deploy
 

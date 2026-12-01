@@ -667,17 +667,18 @@ Tych rzeczy nie da się porządnie dorobić na końcu, więc obowiązują od poc
 - [x] Badania UDT (`/admin/forklifts/{id}/udt`): historia i dodawanie, data nie z przyszłości, ważność po dacie badania, unikalny numer protokołu
 - [x] Użytkownicy: nowe konto bez hasła + e-mail powitalny z linkiem ważnym 72 h (ten sam mechanizm tokenów co reset hasła), aktywacja i dezaktywacja z anulowaniem przyszłych rezerwacji, zakaz dezaktywacji własnego konta
 - [x] Raport miesięczny `/admin/reports/{year:\d{4}}/{month:0[1-9]|1[0-2]}` z widoku `v_monthly_usage`, sumy i nawigacja między miesiącami, `/admin/reports` przekierowuje na bieżący miesiąc
-- [ ] Log CRON `/admin/cron-runs` (przeniesiony do etapu 10)
+- [x] Log CRON `/admin/cron-runs` (zrobiony w etapie 10)
 - [x] Refaktoryzacja: wspólny `FieldRuleException` zamiast osobnych wyjątków dla rezerwacji i usterek, wspólny partial tabeli UDT
 
 ### Etap 10: CRON `[K32]` `[K33]`
-- [ ] `bin/console.php` uruchamia zadanie po nazwie. Nieznana nazwa zwraca kod wyjścia 1
-- [ ] `CronRunner`: zapis startu i końca do `cron_runs` + `storage/logs/cron.log`, wyjątek oznacza `FAILED` z komunikatem
-- [ ] `UdtReminderJob` (codziennie 06:00): badania wygasające za 30 i za 7 dni, e-mail do adminów, wpis do `udt_reminders`. Dzięki UNIQUE ponowne uruchomienie nie wyśle drugiego maila
-- [ ] `CompleteReservationsJob` (co 15 minut): `ACTIVE` z `ends_at < now()` przechodzi w `COMPLETED`. Zadanie z natury idempotentne
-- [ ] `PurgeExpiredTokensJob` (codziennie 03:00): usuwa tokeny wygasłe lub użyte
-- [ ] `docker/cron/crontab` z harmonogramem
-- [ ] README: harmonogram, ręczne uruchomienie (`docker compose exec app php bin/console.php cron:udt-reminders`), gdzie zobaczyć wynik (Mailpit + `/admin/cron-runs`)
+- [x] `bin/console.php` (tylko CLI) + `ConsoleApplication`: `cron:{nazwa}` uruchamia zadanie, bez argumentu lista, nieznane polecenie zwraca kod wyjścia 1
+- [x] `CronRunner`: wpis w `cron_runs` (RUNNING → SUCCESS/FAILED, liczba rekordów, komunikat, czas), wyjątek zadania jest logowany i nie przerywa crona; wypis na stdout trafia do `docker compose logs cron`
+- [x] `UdtReminderJob` (codziennie 06:00): progi z `UDT_REMINDER_DAYS` (30, 7), jeden e-mail na kierownika ze wszystkimi wózkami, w jego języku; rezerwacja `INSERT … ON CONFLICT DO NOTHING` przed wysyłką; błąd wysyłki wycofuje transakcję i następne uruchomienie ponawia; badanie w progu 7 dni nie dostaje naraz przypomnienia 30-dniowego
+- [x] `CompleteReservationsJob` (co 15 min): `ACTIVE` z `ends_at <= now()` → `COMPLETED`
+- [x] `PurgeExpiredDataJob` (codziennie 03:00, nazwa `purge-expired`): tokeny wygasłe lub użyte ponad dobę temu, próby logowania starsze niż 30 dni
+- [x] `docker/cron/crontab` dla supercronic, test pilnuje zgodności z `schedule()` zadań
+- [x] Panel `/admin/cron-runs`: zadania z opisem i harmonogramem, historia 50 uruchomień, przycisk „Uruchom teraz” (POST + CSRF, `{job:[a-z-]+}` w trasie)
+- [x] README: harmonogram, ręczne uruchomienie, gdzie zobaczyć wynik (Mailpit, panel, logi)
 
 ### Etap 11: Frontend, design, responsywność, motyw, WCAG `[K9]` `[K14]` `[K16]` `[K17]` `[K18]` `[K19]`
 - [ ] Design tokens w `tokens.css`: paleta „przemysłowa” (grafit + żółć ostrzegawcza jako akcent, kolory statusów), skala typografii, skala odstępów, promienie, cienie, osobne wartości dla `[data-theme="dark"]`
