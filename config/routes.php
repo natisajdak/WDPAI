@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Controller\Admin\CronRunController;
 use App\Controller\Admin\ForkliftAdminController;
 use App\Controller\Admin\ReportController;
 use App\Controller\Admin\UserAdminController;
@@ -76,6 +77,9 @@ return static function (Router $router): void {
             $admin->get('/users/new', [UserAdminController::class, 'create']);
             $admin->post('/users', [UserAdminController::class, 'store']);
             $admin->post('/users/{id}/toggle-active', [UserAdminController::class, 'toggleActive']);
+
+            $admin->get('/cron-runs', [CronRunController::class, 'index']);
+            $admin->post('/cron-runs/{job:[a-z-]+}/run', [CronRunController::class, 'run']);
 
             $admin->get('/reports', [ReportController::class, 'index']);
             // Wyrażenie regularne w trasie: rok z 4 cyfr, miesiąc 01–12. Inne wartości dają 404.

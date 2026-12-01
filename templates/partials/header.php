@@ -20,6 +20,7 @@ $user = $this->currentUser();
                 <?php endif; ?>
                 <?php if ($this->can(Ability::ManageUsers)): ?>
                     <li><a href="/admin/users"><?= $this->t('nav.users') ?></a></li>
+                    <li><a href="/admin/cron-runs"><?= $this->t('nav.cron') ?></a></li>
                 <?php endif; ?>
             </ul>
         </nav>
