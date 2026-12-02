@@ -529,9 +529,38 @@ stateDiagram-v2
 | Wylogowanie | `POST /logout` z tokenem CSRF: czyści dane sesji, usuwa ją na serwerze i wygasza cookie. Strony chronione mają `Cache-Control: no-store`, więc przycisk Wstecz nie pokazuje ich z pamięci przeglądarki |
 | Reset hasła | Jednorazowy token `random_bytes(32)` ważny 60 minut. W bazie jest tylko jego SHA-256. Nowy link unieważnia poprzednie |
 
+## Wygląd, responsywność i motyw
+
+Style są w czystym CSS, bez frameworka, podzielone na pięć plików w `public/assets/css/`:
+
+| Plik | Zawartość |
+|---|---|
+| `tokens.css` | Zmienne (design tokens): kolory dla motywu jasnego i `[data-theme="dark"]`, skala typografii z `clamp()`, odstępy, promienie, minimalny rozmiar celu dotykowego (`--tap-target: 2.75rem`) |
+| `base.css` | Reset, typografia, linki, widoczny `:focus-visible`, `.visually-hidden`, link „Przejdź do treści”, `prefers-reduced-motion` |
+| `layout.css` | Kontener, nagłówek z menu, stopka, siatki kart i kafelków, media queries |
+| `components.css` | Przyciski, formularze z błędami, alerty, znaczniki statusów, karty, tabele, paginacja, zakładki |
+| `pages.css` | Elementy konkretnych widoków: oś dostępności wózka, galerie zdjęć, checklista kontroli, strona błędu |
+
+Paleta jest „przemysłowa”: grafitowy nagłówek i żółty akcent jak oznakowanie wózków. Statusy mają pary tło/tekst z kontrastem co najmniej 4.5:1 w obu motywach.
+
+**Responsywność.** Style bazowe są dla telefonu (mobile-first), a media queries rozszerzają układ od `40rem` (tablet) i `64rem` (desktop). Siatki używają `grid` z `repeat(auto-fill, minmax(min(100%, …), 1fr))`, więc liczba kolumn dopasowuje się do szerokości. Na telefonie menu jest zwinięte za przyciskiem „Menu” (`aria-expanded`, `aria-controls`, zamykanie klawiszem Escape z powrotem fokusu na przycisk). Bez JavaScriptu menu jest zawsze rozwinięte. Szerokie tabele są w kontenerze `.table-wrap` z przewijaniem w poziomie i `tabindex="0"`, więc przewija się tabela, a nie cała strona. Sprawdzone widoki bez poziomego przewijania strony: 375 px, 768 px i desktop.
+
+**Motyw jasny i ciemny.** W `<head>`, przed arkuszami CSS, jest krótki skrypt inline z nonce CSP. Czyta `localStorage.theme`, a gdy go nie ma, `prefers-color-scheme`, i ustawia `data-theme` na `<html>`. Strona od razu renderuje się we właściwym motywie, bez mignięcia jasnego tła (FOUC). Przycisk w nagłówku (`theme-toggle.js`) przełącza motyw, ustawia `aria-pressed` i zapisuje wybór w `localStorage` (w `try/catch`, bo w trybie prywatnym zapis może się nie udać). `<meta name="color-scheme">` i `color-scheme` w tokenach sprawiają, że także kontrolki formularzy i paski przewijania mają ciemny wariant.
+
 ## Raport WCAG
 
-*(w przygotowaniu)*
+Zastosowane mechanizmy dostępności:
+
+- semantyczny HTML: `header`, `nav`, `main`, `footer`, jeden `h1` na stronę i nagłówki bez przeskoków, `<html lang>` zgodny z wybranym językiem, tabele z `caption` i `th scope`,
+- link „Przejdź do treści” jako pierwszy element strony i widoczna ramka `:focus-visible` (3 px, osobny kolor w ciemnym nagłówku),
+- każde pole ma `label`, błędy są powiązane przez `aria-describedby`, pole ma `aria-invalid`, a komunikat oprócz koloru ma ikonę „⚠”,
+- wyniki operacji wykonywanych przez Fetch są ogłaszane przez `aria-live`, oś dostępności ma `aria-busy` podczas ładowania,
+- moja rezerwacja na osi czasu różni się od cudzej wzorem w paski, nie tylko kolorem,
+- cele dotykowe mają co najmniej 44 px wysokości,
+- `prefers-reduced-motion` skraca animacje i przejścia do zera,
+- kontrast tekstu co najmniej 4.5:1 w obu motywach (sprawdzony obliczeniowo dla wszystkich par kolorów z `tokens.css`).
+
+Raporty Lighthouse (zakładka Accessibility) dla co najmniej 5 widoków, w obu motywach, są w katalogu `docs/wcag/` *(do uzupełnienia)*.
 
 ## Security Bingo
 

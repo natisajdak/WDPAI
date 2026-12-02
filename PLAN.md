@@ -681,13 +681,13 @@ Tych rzeczy nie da się porządnie dorobić na końcu, więc obowiązują od poc
 - [x] README: harmonogram, ręczne uruchomienie, gdzie zobaczyć wynik (Mailpit, panel, logi)
 
 ### Etap 11: Frontend, design, responsywność, motyw, WCAG `[K9]` `[K14]` `[K16]` `[K17]` `[K18]` `[K19]`
-- [ ] Design tokens w `tokens.css`: paleta „przemysłowa” (grafit + żółć ostrzegawcza jako akcent, kolory statusów), skala typografii, skala odstępów, promienie, cienie, osobne wartości dla `[data-theme="dark"]`
-- [ ] Komponenty: przyciski, karty, badge statusów, alerty, formularze z błędami, tabela przechodząca w karty na mobile, paginacja, spinner
-- [ ] Layout mobile-first, breakpointy ok. `40rem` / `64rem` / `80rem`, grid i flex, `minmax`, `clamp()` w typografii. Bez przewijania w poziomie
-- [ ] Semantyczny HTML: `header`, `nav`, `main`, `footer`, `section`, `h1`–`h3` w poprawnej kolejności, `<html lang>`, `table` z `caption` i `th scope`
-- [ ] **Motyw:** krótki inline script w `<head>` przed CSS: `localStorage.theme` albo `prefers-color-scheme`, ustawienie `document.documentElement.dataset.theme` (zapobiega FOUC). Przełącznik z `aria-pressed`, zapis do `localStorage` w try/catch. Nonce dla CSP
-- [ ] Menu mobilne: `button` z `aria-expanded` i `aria-controls`, obsługa klawiszem Escape
-- [ ] WCAG: link „Przejdź do treści”, widoczny `:focus-visible`, `alt` dla zdjęć, etykiety pól, `aria-describedby` dla błędów, `aria-live` dla komunikatów Fetch, kontrast co najmniej 4.5:1 w obu motywach, obsługa klawiaturą bez pułapek
+- [x] Design tokens w `tokens.css`: paleta „przemysłowa” (grafit + żółć ostrzegawcza jako akcent, kolory statusów), skala typografii, skala odstępów, promienie, cienie, osobne wartości dla `[data-theme="dark"]`
+- [x] Komponenty: przyciski, karty, badge statusów, alerty, formularze z błędami, tabela przewijana w poziomie w `.table-wrap` na mobile, paginacja, zakładki, stan ładowania (`aria-busy`)
+- [x] Layout mobile-first, breakpointy `40rem` / `64rem`, grid i flex, `minmax`, `clamp()` w typografii. Bez przewijania w poziomie
+- [x] Semantyczny HTML: `header`, `nav`, `main`, `footer`, `section`, `h1`–`h3` w poprawnej kolejności, `<html lang>`, `table` z `caption` i `th scope`
+- [x] **Motyw:** krótki inline script w `<head>` przed CSS: `localStorage.theme` albo `prefers-color-scheme`, ustawienie `document.documentElement.dataset.theme` (zapobiega FOUC). Przełącznik z `aria-pressed`, zapis do `localStorage` w try/catch. Nonce dla CSP
+- [x] Menu mobilne: `button` z `aria-expanded` i `aria-controls`, obsługa klawiszem Escape
+- [x] WCAG: link „Przejdź do treści”, widoczny `:focus-visible`, `alt` dla zdjęć, etykiety pól, `aria-describedby` dla błędów, `aria-live` dla komunikatów Fetch, kontrast co najmniej 4.5:1 w obu motywach, obsługa klawiaturą bez pułapek
 - [ ] Przejść Lighthouse i axe na co najmniej 5 widokach, poprawić błędy, zapisać raporty przed i po (data, wynik, zrzut) w `docs/wcag/`
 
 ### Etap 12: Tłumaczenia (domknięcie) `[K30]`
