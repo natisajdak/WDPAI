@@ -22,6 +22,7 @@ use App\Http\Middleware\LocaleMiddleware;
 use App\Http\Middleware\MiddlewareFactory;
 use App\Http\Middleware\SecurityHeadersMiddleware;
 use App\Http\Middleware\SessionMiddleware;
+use App\Http\Middleware\ViewContextMiddleware;
 use App\Http\RouteDispatcher;
 use App\Http\Router\Router;
 use App\I18n\Translator;
@@ -193,6 +194,7 @@ return static function (Container $container, Config $config): void {
             ErrorMiddleware::class,
             SessionMiddleware::class,
             CurrentUserMiddleware::class,
+            ViewContextMiddleware::class,
             LocaleMiddleware::class,
             CsrfMiddleware::class,
         ],

@@ -13,6 +13,7 @@ return [
 
     'nav.skip_to_content' => 'Skip to content',
     'nav.main_label' => 'Main navigation',
+    'nav.menu' => 'Menu',
     'nav.dashboard' => 'Dashboard',
     'nav.forklifts' => 'Forklifts',
     'nav.reservations' => 'Reservations',
@@ -25,6 +26,8 @@ return [
     'lang.switch_label' => 'Language',
     'lang.pl' => 'Polski',
     'lang.en' => 'English',
+
+    'theme.dark' => 'Dark mode',
 
     'role.operator' => 'Operator',
     'role.admin' => 'Manager',

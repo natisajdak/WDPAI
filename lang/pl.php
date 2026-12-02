@@ -13,6 +13,7 @@ return [
 
     'nav.skip_to_content' => 'Przejdź do treści',
     'nav.main_label' => 'Nawigacja główna',
+    'nav.menu' => 'Menu',
     'nav.dashboard' => 'Pulpit',
     'nav.forklifts' => 'Wózki',
     'nav.reservations' => 'Rezerwacje',
@@ -25,6 +26,8 @@ return [
     'lang.switch_label' => 'Język',
     'lang.pl' => 'Polski',
     'lang.en' => 'English',
+
+    'theme.dark' => 'Tryb ciemny',
 
     'role.operator' => 'Operator',
     'role.admin' => 'Kierownik',

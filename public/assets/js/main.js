@@ -4,6 +4,8 @@
  */
 
 const modules = {
+  'nav-toggle': () => import('./modules/nav-toggle.js'),
+  'theme-toggle': () => import('./modules/theme-toggle.js'),
   availability: () => import('./modules/availability.js'),
   'reservation-form': () => import('./modules/reservation-form.js'),
   'inspection-form': () => import('./modules/inspection-form.js'),

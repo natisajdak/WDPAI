@@ -195,6 +195,16 @@ final class View
         ));
     }
 
+    /**
+     * Czy bieżąca strona należy do sekcji menu, np. /forklifts/4 do „Wózki” (aria-current="page").
+     */
+    public function isCurrentSection(string $sectionPath): bool
+    {
+        $path = (string) ($this->shared['currentPath'] ?? '');
+
+        return $path === $sectionPath || str_starts_with($path, rtrim($sectionPath, '/') . '/');
+    }
+
     public function currentUser(): ?User
     {
         $user = $this->shared['currentUser'] ?? null;
