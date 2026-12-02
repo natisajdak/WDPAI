@@ -11,6 +11,7 @@ use App\Cron\CronRunStatus;
     <h1 id="cron-title"><?= $this->t('cron.title') ?></h1>
     <p><?= $this->t('cron.intro') ?></p>
 
+    <div class="table-wrap" tabindex="0">
     <table class="data-table">
         <caption><?= $this->t('cron.jobs_caption') ?></caption>
         <thead>
@@ -38,12 +39,14 @@ use App\Cron\CronRunStatus;
             <?php endforeach; ?>
         </tbody>
     </table>
+    </div>
 
     <h2><?= $this->t('cron.history') ?></h2>
 
     <?php if ($runs === []): ?>
         <p class="empty-state"><?= $this->t('cron.history_empty') ?></p>
     <?php else: ?>
+        <div class="table-wrap" tabindex="0">
         <table class="data-table">
             <caption class="visually-hidden"><?= $this->t('cron.history') ?></caption>
             <thead>
@@ -75,5 +78,6 @@ use App\Cron\CronRunStatus;
                 <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
     <?php endif; ?>
 </section>

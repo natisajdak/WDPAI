@@ -8,6 +8,7 @@
     <?= $this->t($result->passed() ? 'inspection.result.passed' : 'inspection.result.failed', ['date' => $this->dateTime($result->performedAt)]) ?>
 </div>
 
+<div class="table-wrap" tabindex="0">
 <table class="data-table">
     <caption><?= $this->t('inspection.result.caption') ?></caption>
     <thead>
@@ -36,6 +37,7 @@
         <?php endforeach; ?>
     </tbody>
 </table>
+</div>
 
 <?php if ($result->notes !== null): ?>
     <h2><?= $this->t('inspection.notes') ?></h2>

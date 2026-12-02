@@ -9,6 +9,7 @@
 <?php if ($inspections === []): ?>
     <p class="empty-state"><?= $this->t('forklift.udt_none') ?></p>
 <?php else: ?>
+    <div class="table-wrap" tabindex="0">
     <table class="data-table">
         <caption class="visually-hidden"><?= $this->t('forklift.udt_history') ?></caption>
         <thead>
@@ -30,4 +31,5 @@
             <?php endforeach; ?>
         </tbody>
     </table>
+    </div>
 <?php endif; ?>

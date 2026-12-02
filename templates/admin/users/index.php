@@ -11,6 +11,7 @@ $currentUserId = $this->currentUser()?->id;
 
     <p><a class="button button--primary" href="/admin/users/new"><?= $this->t('admin.users.create_action') ?></a></p>
 
+    <div class="table-wrap" tabindex="0">
     <table class="data-table">
         <caption><?= $this->t('admin.users.caption', ['count' => count($users)]) ?></caption>
         <thead>
@@ -55,4 +56,5 @@ $currentUserId = $this->currentUser()?->id;
             <?php endforeach; ?>
         </tbody>
     </table>
+    </div>
 </section>

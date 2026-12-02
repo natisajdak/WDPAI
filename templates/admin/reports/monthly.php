@@ -17,6 +17,7 @@ $monthLabel = $this->translate('month.' . $report->month->format('n')) . ' ' . $
 
     <p><?= $this->t('report.intro') ?></p>
 
+    <div class="table-wrap" tabindex="0">
     <table class="data-table">
         <caption><?= $this->t('report.caption', ['month' => $monthLabel]) ?></caption>
         <thead>
@@ -48,4 +49,5 @@ $monthLabel = $this->translate('month.' . $report->month->format('n')) . ' ' . $
             </tr>
         </tfoot>
     </table>
+    </div>
 </section>

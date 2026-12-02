@@ -55,6 +55,7 @@ foreach ($severities as $severity) {
     <?php if ($faults === []): ?>
         <p class="empty-state"><?= $this->t('faults.empty') ?></p>
     <?php else: ?>
+        <div class="table-wrap" tabindex="0">
         <table class="data-table">
             <caption class="visually-hidden"><?= $this->t('faults.title') ?></caption>
             <thead>
@@ -82,5 +83,6 @@ foreach ($severities as $severity) {
                 <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
     <?php endif; ?>
 </section>

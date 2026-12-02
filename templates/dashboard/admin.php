@@ -45,6 +45,7 @@ $tiles = [
     <?php if ($udtWarnings === []): ?>
         <p class="empty-state"><?= $this->t('dashboard.udt_warnings_none') ?></p>
     <?php else: ?>
+        <div class="table-wrap" tabindex="0">
         <table class="data-table">
             <caption class="visually-hidden"><?= $this->t('dashboard.udt_warnings', ['days' => $udtWarningDays]) ?></caption>
             <thead>
@@ -66,6 +67,7 @@ $tiles = [
                 <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
     <?php endif; ?>
 </section>
 

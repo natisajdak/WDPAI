@@ -26,6 +26,7 @@
         <p class="empty-state"><?= $this->t('reservations.empty') ?></p>
         <p><a href="/forklifts"><?= $this->t('dashboard.all_forklifts') ?></a></p>
     <?php else: ?>
+        <div class="table-wrap" tabindex="0">
         <table class="data-table">
             <caption class="visually-hidden"><?= $this->t($scope->labelKey()) ?></caption>
             <thead>
@@ -72,5 +73,6 @@
                 <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
     <?php endif; ?>
 </section>
