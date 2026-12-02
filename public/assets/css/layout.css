@@ -1,0 +1,251 @@
+/*
+ * Układ strony: kontener, nagłówek z menu, stopka, siatki.
+ * Mobile-first: style bazowe dla telefonu, media queries rozszerzają układ od 40rem (tablet) i 64rem (desktop).
+ */
+
+.container {
+  width: min(100% - 2rem, var(--container));
+  margin-inline: auto;
+}
+
+main {
+  flex: 1;
+  padding-block: var(--space-5) var(--space-7);
+}
+
+main:focus {
+  outline: none;
+}
+
+/* Nagłówek ------------------------------------------------------------------- */
+
+.site-header {
+  background: var(--color-header);
+  color: var(--color-header-text);
+}
+
+.site-header :focus-visible {
+  outline-color: var(--color-header-focus);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-right: auto;
+  color: inherit;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.brand__logo {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+}
+
+.nav-toggle {
+  display: none;
+}
+
+.site-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.main-nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.main-nav a {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  min-height: var(--tap-target);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius);
+  color: var(--color-header-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.main-nav a:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
+.main-nav a[aria-current="page"] {
+  box-shadow: inset 4px 0 0 var(--color-accent);
+  background: rgb(255 255 255 / 6%);
+}
+
+.site-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.user-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-header-muted);
+}
+
+.user-menu__name {
+  color: var(--color-header-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.user-menu form {
+  margin: 0;
+}
+
+.lang-switch ul {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lang-switch a {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding-inline: var(--space-2);
+  color: var(--color-header-muted);
+  text-decoration: none;
+}
+
+.lang-switch a[aria-current="true"] {
+  color: var(--color-header-text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
+}
+
+/* Z JavaScriptem menu na telefonie jest zwinięte za przyciskiem „Menu”; bez JS zawsze widoczne. */
+.js .nav-toggle {
+  display: inline-flex;
+}
+
+.js .site-menu[data-open="false"] {
+  display: none;
+}
+
+/* Stopka ---------------------------------------------------------------------- */
+
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  padding-block: var(--space-5);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* Siatki ------------------------------------------------------------------------ */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-4);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.action-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+/* Tablet ------------------------------------------------------------------------- */
+
+@media (min-width: 40rem) {
+  .details-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Desktop: menu w jednej linii, przycisk „Menu” niepotrzebny ---------------------- */
+
+@media (min-width: 64rem) {
+  .site-header__inner {
+    flex-wrap: nowrap;
+    gap: var(--space-5);
+  }
+
+  .brand {
+    margin-right: 0;
+  }
+
+  .js .nav-toggle {
+    display: none;
+  }
+
+  /* Menu w jednym wierszu z narzędziami; przy wielu pozycjach (kierownik) narzędzia schodzą do drugiej linii. */
+  .site-menu,
+  .js .site-menu[data-open="false"] {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-5);
+    flex: 1;
+    width: auto;
+  }
+
+  .main-nav ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .main-nav a[aria-current="page"] {
+    box-shadow: inset 0 -3px 0 var(--color-accent);
+  }
+
+  .details-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
