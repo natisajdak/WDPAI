@@ -10,6 +10,7 @@ use App\Cron\CronJobRegistry;
 use App\Cron\CronResult;
 use App\Cron\CronRunner;
 use App\Cron\CronRunStatus;
+use App\I18n\Translator;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Fake\FrozenClock;
@@ -32,11 +33,24 @@ final class CronInfrastructureTest extends TestCase
 
     public function testSuccessfulRunIsLogged(): void
     {
-        $run = $this->runner->run($this->job('ok', static fn (): CronResult => new CronResult(3, 'Zrobione')));
+        $run = $this->runner->run($this->job('ok', static fn (): CronResult => new CronResult(3, 'cron.result.reservations_completed', ['count' => 3])));
 
         self::assertSame(CronRunStatus::Success, $run->status);
         self::assertSame(3, $this->runs->runs[1]->affectedRows);
-        self::assertSame('Zrobione', $this->runs->runs[1]->message);
+        self::assertSame('cron.result.reservations_completed', $this->runs->runs[1]->messageKey);
+        self::assertSame(['count' => 3], $this->runs->runs[1]->messageParams);
+        self::assertNull($this->runs->runs[1]->error);
+    }
+
+    public function testSummaryIsTranslatedForTheViewer(): void
+    {
+        $run = $this->runner->run($this->job('ok', static fn (): CronResult => new CronResult(2, 'cron.result.udt_sent', ['codes' => 'WD-01, WD-03'])));
+        $translator = new Translator(dirname(__DIR__, 3) . '/lang', 'pl', ['pl', 'en']);
+
+        self::assertSame('Wysłano przypomnienia UDT: WD-01, WD-03.', $run->summary($translator));
+
+        $translator->setLocale('en');
+        self::assertSame('UDT reminders sent: WD-01, WD-03.', $run->summary($translator));
     }
 
     public function testFailureIsLoggedInsteadOfCrashing(): void
@@ -46,15 +60,17 @@ final class CronInfrastructureTest extends TestCase
         $run = $this->runner->run($this->job('broken', static fn (): CronResult => throw new RuntimeException('Baza niedostępna')));
 
         self::assertSame(CronRunStatus::Failed, $run->status);
-        self::assertSame('Baza niedostępna', $this->runs->runs[1]->message);
+        self::assertSame('Baza niedostępna', $this->runs->runs[1]->error);
+        self::assertNull($this->runs->runs[1]->messageKey);
         self::assertNotNull($this->runs->runs[1]->finishedAt);
     }
 
     public function testConsoleReturnsExitCodes(): void
     {
         $console = new ConsoleApplication(
-            new CronJobRegistry($this->job('ok', static fn (): CronResult => new CronResult(0, 'OK'))),
+            new CronJobRegistry($this->job('ok', static fn (): CronResult => new CronResult(0, 'cron.result.udt_none_due'))),
             $this->runner,
+            new Translator(dirname(__DIR__, 3) . '/lang', 'pl', ['pl', 'en']),
         );
         $output = fopen('php://memory', 'w+');
 

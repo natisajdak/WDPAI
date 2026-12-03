@@ -7,6 +7,7 @@ namespace App\Console;
 use App\Cron\CronJobRegistry;
 use App\Cron\CronRunner;
 use App\Cron\CronRunStatus;
+use App\I18n\Translator;
 
 /**
  * Polecenia CLI: `php bin/console.php cron:{nazwa}` uruchamia zadanie, bez argumentów wypisuje listę.
@@ -19,6 +20,7 @@ final class ConsoleApplication
     public function __construct(
         private readonly CronJobRegistry $jobs,
         private readonly CronRunner $runner,
+        private readonly Translator $translator,
     ) {
     }
 
@@ -55,7 +57,7 @@ final class ConsoleApplication
             $run->status->value,
             $run->affectedRows ?? '-',
             $run->durationMilliseconds() ?? 0,
-            $run->message ?? '',
+            $run->summary($this->translator),
         ));
 
         return $run->status === CronRunStatus::Success ? 0 : 1;

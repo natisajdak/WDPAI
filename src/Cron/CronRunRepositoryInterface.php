@@ -10,7 +10,7 @@ interface CronRunRepositoryInterface
 {
     public function start(string $jobName, DateTimeImmutable $startedAt): int;
 
-    public function finish(int $runId, CronRunStatus $status, DateTimeImmutable $finishedAt, ?int $affectedRows, string $message): void;
+    public function finish(int $runId, CronRunStatus $status, DateTimeImmutable $finishedAt, ?CronResult $result, ?string $error = null): void;
 
     /**
      * @return list<CronRun> od najnowszego

@@ -73,7 +73,7 @@ use App\Cron\CronRunStatus;
                         <td><span class="badge badge--<?= $modifier ?>"><?= $this->t($run->status->labelKey()) ?></span></td>
                         <td class="numeric"><?= $this->e($run->affectedRows ?? '–') ?></td>
                         <td class="numeric"><?= $run->durationMilliseconds() === null ? '–' : $this->number($run->durationMilliseconds()) . ' ms' ?></td>
-                        <td><?= $this->e($run->message ?? '') ?></td>
+                        <td><?= $run->messageKey === null ? $this->e($run->error ?? '') : $this->t($run->messageKey, $run->messageParams) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

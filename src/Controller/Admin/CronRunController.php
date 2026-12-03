@@ -53,7 +53,7 @@ final class CronRunController extends AbstractController
 
         $this->session->flash(
             $run->status === CronRunStatus::Success ? 'success' : 'error',
-            $this->translator->trans('cron.run_finished', ['job' => $job->name(), 'message' => $run->message ?? '']),
+            $this->translator->trans('cron.run_finished', ['job' => $job->name(), 'message' => $run->summary($this->translator)]),
         );
 
         return $this->redirect('/admin/cron-runs');

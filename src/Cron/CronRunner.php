@@ -24,21 +24,31 @@ final class CronRunner
         $startedAt = $this->clock->now();
         $runId = $this->runs->start($job->name(), $startedAt);
 
+        $result = null;
+        $error = null;
+
         try {
             $result = $job->run();
             $status = CronRunStatus::Success;
-            $affected = $result->affectedRows;
-            $message = $result->message;
         } catch (Throwable $e) {
             error_log(sprintf('[cron:%s] %s', $job->name(), $e));
             $status = CronRunStatus::Failed;
-            $affected = null;
-            $message = $e->getMessage();
+            $error = $e->getMessage();
         }
 
         $finishedAt = $this->clock->now();
-        $this->runs->finish($runId, $status, $finishedAt, $affected, $message);
+        $this->runs->finish($runId, $status, $finishedAt, $result, $error);
 
-        return new CronRun($runId, $job->name(), $startedAt, $finishedAt, $status, $affected, $message);
+        return new CronRun(
+            $runId,
+            $job->name(),
+            $startedAt,
+            $finishedAt,
+            $status,
+            $result?->affectedRows,
+            $result?->messageKey,
+            $result->messageParams ?? [],
+            $error,
+        );
     }
 }

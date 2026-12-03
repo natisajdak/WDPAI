@@ -43,6 +43,6 @@ final class CompleteReservationsJob implements CronJobInterface
             ['now' => $this->clock->now()],
         );
 
-        return new CronResult($count, sprintf('Zakończone rezerwacje: %d.', $count));
+        return new CronResult($count, 'cron.result.reservations_completed', ['count' => $count]);
     }
 }

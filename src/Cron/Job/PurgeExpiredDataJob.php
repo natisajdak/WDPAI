@@ -56,6 +56,6 @@ final class PurgeExpiredDataJob implements CronJobInterface
             ['cutoff' => $now->modify('-' . self::LOGIN_ATTEMPTS_RETENTION)],
         );
 
-        return new CronResult($tokens + $attempts, sprintf('Usunięte tokeny: %d, stare próby logowania: %d.', $tokens, $attempts));
+        return new CronResult($tokens + $attempts, 'cron.result.purged', ['tokens' => $tokens, 'attempts' => $attempts]);
     }
 }

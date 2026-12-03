@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fake;
 
+use App\Cron\CronResult;
 use App\Cron\CronRun;
 use App\Cron\CronRunRepositoryInterface;
 use App\Cron\CronRunStatus;
@@ -22,10 +23,20 @@ final class InMemoryCronRunRepository implements CronRunRepositoryInterface
         return $id;
     }
 
-    public function finish(int $runId, CronRunStatus $status, DateTimeImmutable $finishedAt, ?int $affectedRows, string $message): void
+    public function finish(int $runId, CronRunStatus $status, DateTimeImmutable $finishedAt, ?CronResult $result, ?string $error = null): void
     {
         $run = $this->runs[$runId];
-        $this->runs[$runId] = new CronRun($runId, $run->jobName, $run->startedAt, $finishedAt, $status, $affectedRows, $message);
+        $this->runs[$runId] = new CronRun(
+            $runId,
+            $run->jobName,
+            $run->startedAt,
+            $finishedAt,
+            $status,
+            $result?->affectedRows,
+            $result?->messageKey,
+            $result->messageParams ?? [],
+            $error,
+        );
     }
 
     public function recent(int $limit): array

@@ -21,18 +21,30 @@ final class PgCronRunRepository implements CronRunRepositoryInterface
         );
     }
 
-    public function finish(int $runId, CronRunStatus $status, DateTimeImmutable $finishedAt, ?int $affectedRows, string $message): void
+    public function finish(int $runId, CronRunStatus $status, DateTimeImmutable $finishedAt, ?CronResult $result, ?string $error = null): void
     {
         $this->database->execute(
-            'UPDATE cron_runs SET status = :status, finished_at = :finished_at, affected_rows = :affected, message = :message WHERE id = :id',
-            ['status' => $status, 'finished_at' => $finishedAt, 'affected' => $affectedRows, 'message' => $message, 'id' => $runId],
+            'UPDATE cron_runs
+                SET status = :status, finished_at = :finished_at, affected_rows = :affected,
+                    message_key = :message_key, message_params = CAST(:message_params AS jsonb), error = :error
+              WHERE id = :id',
+            [
+                'status' => $status,
+                'finished_at' => $finishedAt,
+                'affected' => $result?->affectedRows,
+                'message_key' => $result?->messageKey,
+                'message_params' => json_encode((object) ($result->messageParams ?? []), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+                'error' => $error,
+                'id' => $runId,
+            ],
         );
     }
 
     public function recent(int $limit): array
     {
         $rows = $this->database->fetchAll(
-            'SELECT id, job_name, started_at, finished_at, status, affected_rows, message FROM cron_runs ORDER BY started_at DESC, id DESC LIMIT :limit',
+            'SELECT id, job_name, started_at, finished_at, status, affected_rows, message_key, message_params, error
+               FROM cron_runs ORDER BY started_at DESC, id DESC LIMIT :limit',
             ['limit' => $limit],
         );
 
@@ -44,7 +56,9 @@ final class PgCronRunRepository implements CronRunRepositoryInterface
                 finishedAt: $row['finished_at'] === null ? null : new DateTimeImmutable((string) $row['finished_at']),
                 status: CronRunStatus::from((string) $row['status']),
                 affectedRows: $row['affected_rows'] === null ? null : (int) $row['affected_rows'],
-                message: $row['message'] === null ? null : (string) $row['message'],
+                messageKey: $row['message_key'] === null ? null : (string) $row['message_key'],
+                messageParams: json_decode((string) $row['message_params'], true, flags: JSON_THROW_ON_ERROR),
+                error: $row['error'] === null ? null : (string) $row['error'],
             ),
             $rows,
         );

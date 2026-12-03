@@ -73,7 +73,7 @@ final class UdtReminderJob implements CronJobInterface
         $due = $this->dueReminders($today);
 
         if ($due === []) {
-            return new CronResult(0, 'Brak badań UDT wymagających przypomnienia.');
+            return new CronResult(0, 'cron.result.udt_none_due');
         }
 
         $sent = $this->transactions->transactional(function () use ($due): array {
@@ -89,7 +89,9 @@ final class UdtReminderJob implements CronJobInterface
 
         $codes = implode(', ', array_map(static fn (array $item): string => $item['expiry']->forkliftCode, $sent));
 
-        return new CronResult(count($sent), $sent === [] ? 'Przypomnienia były już wysłane.' : 'Wysłano przypomnienia UDT: ' . $codes . '.');
+        return $sent === []
+            ? new CronResult(0, 'cron.result.udt_already_sent')
+            : new CronResult(count($sent), 'cron.result.udt_sent', ['codes' => $codes]);
     }
 
     /**
