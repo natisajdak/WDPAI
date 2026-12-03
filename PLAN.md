@@ -691,9 +691,9 @@ Tych rzeczy nie da się porządnie dorobić na końcu, więc obowiązują od poc
 - [ ] Przejść Lighthouse i axe na co najmniej 5 widokach, poprawić błędy, zapisać raporty przed i po (data, wynik, zrzut) w `docs/wcag/`
 
 ### Etap 12: Tłumaczenia (domknięcie) `[K30]`
-- [ ] Komplet kluczy w `pl.php` i `en.php`. Test sprawdzający, że oba pliki mają identyczny zestaw kluczy
-- [ ] Tłumaczone są także: komunikaty walidacji, strony błędów, statusy i enumy, pozycje checklisty, e-maile, teksty w JS (przekazywane z backendu w `<script type="application/json" id="i18n">`)
-- [ ] Przełącznik języka zapisuje wybór w sesji i w `users.locale`. Atrybut `<html lang>` się zmienia
+- [x] Komplet kluczy w `pl.php` i `en.php`. Test sprawdzający, że oba pliki mają identyczny zestaw kluczy, i test, że każdy klucz użyty w kodzie istnieje (`TranslationKeysUsageTest`)
+- [x] Tłumaczone są także: komunikaty walidacji, strony błędów, statusy i enumy, pozycje checklisty, e-maile, teksty w JS (przekazywane z backendu w `<script type="application/json" id="i18n-data">`)
+- [x] Przełącznik języka zapisuje wybór w sesji i w `users.locale`. Atrybut `<html lang>` się zmienia
 
 ### Etap 13: Testy jednostkowe `[K31]`
 - [x] `RouterTest`: trasa statyczna, path param, regex, 404, 405

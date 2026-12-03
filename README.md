@@ -54,7 +54,7 @@ flowchart TD
 
 ## Diagram ERD bazy danych
 
-Schemat: [database/migrations/002_schema.sql](database/migrations/002_schema.sql). Na diagramie są wszystkie tabele, klucze i istotne kolumny. Pominięte zostały tylko pomocnicze znaczniki czasu (`created_at`).
+Schemat: [database/migrations/002_schema.sql](database/migrations/002_schema.sql) i późniejsze migracje z tego katalogu (`004_login_attempts.sql`, `005_cron_run_messages.sql`). Na diagramie są wszystkie tabele, klucze i istotne kolumny. Pominięte zostały tylko pomocnicze znaczniki czasu (`created_at`).
 
 ```mermaid
 erDiagram
@@ -191,7 +191,9 @@ erDiagram
         timestamptz finished_at
         varchar status "RUNNING | SUCCESS | FAILED"
         int affected_rows
-        text message
+        varchar message_key "klucz tłumaczenia wyniku"
+        jsonb message_params
+        text error "komunikat wyjątku przy FAILED"
     }
     LOGIN_ATTEMPTS {
         bigint id PK
@@ -418,6 +420,7 @@ docker compose exec app composer lint
 | `SafeRedirectTest` | Ochrona przed open redirect |
 | `ValidatorTest` | Reguły, przycinanie danych, komunikaty w PL i EN, wyjątek 422 dla API |
 | `TranslatorTest`, `LocaleMiddlewareTest` | Tłumaczenia, parametry, identyczne klucze PL/EN, wybór języka |
+| `TranslationKeysUsageTest` | Każdy klucz wpisany w `src/`, `templates/` i JS istnieje w katalogu (literówka w kluczu nie trafi do interfejsu) |
 | `ContainerTest` | Automatyczne tworzenie zależności i czytelne błędy konfiguracji |
 | `AuthServiceTest` | Poprawne logowanie, złe hasło, nieznany e-mail, konto nieaktywne, konto bez hasła, blokada po 5 próbach, regeneracja sesji i tokenu CSRF, utrata dostępu po dezaktywacji |
 | `PasswordResetServiceTest` | Link w języku odbiorcy, w bazie tylko hash tokenu, token jednorazowy i wygasający, nowy link unieważnia stary, błąd SMTP nie ujawnia informacji |
@@ -529,6 +532,25 @@ stateDiagram-v2
 | Wylogowanie | `POST /logout` z tokenem CSRF: czyści dane sesji, usuwa ją na serwerze i wygasza cookie. Strony chronione mają `Cache-Control: no-store`, więc przycisk Wstecz nie pokazuje ich z pamięci przeglądarki |
 | Reset hasła | Jednorazowy token `random_bytes(32)` ważny 60 minut. W bazie jest tylko jego SHA-256. Nowy link unieważnia poprzednie |
 
+## Tłumaczenia (PL/EN)
+
+Wszystkie teksty interfejsu są w katalogach [lang/pl.php](lang/pl.php) i [lang/en.php](lang/en.php) (ponad 400 kluczy). W kodzie nie ma tekstów wpisanych na sztywno: szablony używają `$this->t('klucz')`, a backend przekazuje klucze zamiast gotowych zdań.
+
+| Co | Jak jest tłumaczone |
+|---|---|
+| Widoki, menu, tytuły stron | `View::t()`, `<html lang>` zgodny z wybranym językiem |
+| Komunikaty walidacji | reguły zwracają klucze `validation.*` z parametrami (np. `:max`), a `Validator` tłumaczy je na język użytkownika |
+| Strony błędów (400, 401, 403, 404, 405, 500 z własnym tytułem, pozostałe kody z ogólnym) i odpowiedzi JSON API | `ErrorResponder` tłumaczy klucz z wyjątku `HttpException` |
+| Statusy i słowniki (enumy) | metoda `labelKey()` w każdym enumie, np. `ForkliftStatus`, `FaultSeverity` |
+| Checklista kontroli przed jazdą | klucze `checklist.*` |
+| E-maile | `MailComposer` renderuje treść i temat w języku odbiorcy (`users.locale`), także gdy wysyła je CRON |
+| Teksty w JavaScripcie | klucze `js.*` przekazane z serwera w `<script type="application/json" id="i18n-data">`, funkcja `t()` w [i18n.js](public/assets/js/modules/i18n.js) |
+| Historia zadań CRON | w bazie klucz wyniku i parametry (`cron_runs.message_key`, `message_params`), tłumaczone przy wyświetlaniu |
+
+**Wybór języka.** Przełącznik PL/EN w nagłówku (`GET /lang/{locale}`) zapisuje wybór w sesji, a u zalogowanego użytkownika także w `users.locale`. Kolejność ustalania języka w `LocaleMiddleware`: wybór z sesji, język z profilu, nagłówek `Accept-Language`, język domyślny `APP_DEFAULT_LOCALE`.
+
+**Kontrola kompletności.** `TranslatorTest` sprawdza, że oba katalogi mają identyczny zestaw kluczy, a `TranslationKeysUsageTest`, że każdy klucz użyty w kodzie istnieje. Treści wpisane przez użytkowników (opisy usterek, uwagi, lokalizacje wózków) nie są tłumaczone.
+
 ## Wygląd, responsywność i motyw
 
 Style są w czystym CSS, bez frameworka, podzielone na pięć plików w `public/assets/css/`:
@@ -584,7 +606,7 @@ Lokalnie wszystkie wiadomości trafiają do Mailpit: http://localhost:8025. Żeb
 
 ### CRON
 
-Zadania uruchamia kontener `cron` (ten sam obraz PHP co aplikacja) przez [supercronic](https://github.com/aptible/supercronic), według harmonogramu z [docker/cron/crontab](docker/cron/crontab). Supercronic przekazuje zadaniom zmienne środowiskowe z `.env`, czego nie robi zwykły `crond`. Każde uruchomienie jest zapisywane w tabeli `cron_runs` (status, liczba rekordów, komunikat, czas) i na standardowym wyjściu, które trafia do `docker compose logs cron`.
+Zadania uruchamia kontener `cron` (ten sam obraz PHP co aplikacja) przez [supercronic](https://github.com/aptible/supercronic), według harmonogramu z [docker/cron/crontab](docker/cron/crontab). Supercronic przekazuje zadaniom zmienne środowiskowe z `.env`, czego nie robi zwykły `crond`. Każde uruchomienie jest zapisywane w tabeli `cron_runs` (status, liczba rekordów, czas i wynik jako klucz tłumaczenia z parametrami, więc historia w panelu wyświetla się w języku osoby, która ją ogląda; przy błędzie komunikat wyjątku) i na standardowym wyjściu, które trafia do `docker compose logs cron`.
 
 | Zadanie | Harmonogram | Co robi | Dlaczego można je bezpiecznie powtórzyć |
 |---|---|---|---|
