@@ -201,8 +201,10 @@ final class View
     public function isCurrentSection(string $sectionPath): bool
     {
         $path = (string) ($this->shared['currentPath'] ?? '');
+        $section = rtrim($sectionPath, '/');
 
-        return $path === $sectionPath || str_starts_with($path, rtrim($sectionPath, '/') . '/');
+        // Strona główna „/” jest bieżąca tylko sama dla siebie, inaczej pasowałaby do każdej ścieżki.
+        return $path === $sectionPath || ($section !== '' && str_starts_with($path, $section . '/'));
     }
 
     public function currentUser(): ?User
