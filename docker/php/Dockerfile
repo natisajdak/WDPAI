@@ -25,6 +25,11 @@ CMD ["php-fpm"]
 
 # Środowisko developerskie: kod montowany jako bind mount, błędy widoczne, opcache odświeża pliki.
 FROM base AS dev
+# pcov mierzy pokrycie kodu testami (composer test:coverage). Tylko w obrazie dev, produkcja go nie potrzebuje.
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
+    && pecl install pcov \
+    && docker-php-ext-enable pcov \
+    && apk del .build-deps
 COPY docker/php/php.dev.ini /usr/local/etc/php/conf.d/zz-20-app-dev.ini
 
 # Produkcja: kod i zależności zapieczone w obrazie, bez pakietów developerskich.

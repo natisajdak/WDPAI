@@ -29,6 +29,7 @@
   },
   "scripts": {
     "test": "phpunit",
+    "test:coverage": "phpunit --coverage-text --coverage-html var/coverage --only-summary-for-coverage-text",
     "lint": "find src config public lang templates tests bin -name '*.php' -print0 | xargs -0 -n1 php -l"
   }
 }

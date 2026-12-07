@@ -12,6 +12,7 @@
 
 # Narzędzia
 /.phpunit.cache/
+/var/coverage/
 /.php-cs-fixer.cache
 
 # IDE i system
