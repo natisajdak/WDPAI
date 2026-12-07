@@ -697,13 +697,15 @@ Tych rzeczy nie da się porządnie dorobić na końcu, więc obowiązują od poc
 
 ### Etap 13: Testy jednostkowe `[K31]`
 - [x] `RouterTest`: trasa statyczna, path param, regex, 404, 405
-- [ ] `TimeRangeTest`: nakładanie się przedziałów (styk końca z początkiem nie jest kolizją), nieprawidłowy przedział
-- [ ] `ReservationServiceTest`: sukces, konflikt, wózek wyłączony, wygasły UDT, rezerwacja za długa lub w przeszłości (repozytoria in-memory + `FrozenClock`)
-- [ ] `FaultServiceTest`: dozwolone i niedozwolone przejścia statusów
-- [ ] `AuthServiceTest`: poprawne hasło, błędne hasło, konto nieaktywne
-- [ ] `UploadPolicyTest`: poprawny JPG, plik PHP podpisany jako `.jpg`, za duży plik, złe rozszerzenie
+- [x] `TimeRangeTest`: nakładanie się przedziałów (styk końca z początkiem nie jest kolizją), nieprawidłowy przedział
+- [x] `ReservationServiceTest`: sukces, konflikt, wózek wyłączony, wygasły UDT, rezerwacja za długa lub w przeszłości (repozytoria in-memory + `FrozenClock`)
+- [x] `FaultServiceTest`: dozwolone i niedozwolone przejścia statusów
+- [x] `AuthServiceTest`: poprawne hasło, błędne hasło, konto nieaktywne
+- [x] `UploadPolicyTest`: poprawny JPG, plik PHP podpisany jako `.jpg`, za duży plik, złe rozszerzenie
 - [x] `ValidatorTest`, `CsrfTest`, `CsrfMiddlewareTest`, `LocaleMiddlewareTest`, `TranslatorTest` (z kontrolą identycznych kluczy PL/EN), `IdParamTest`, `SafeRedirectTest`, `ContainerTest`
-- [ ] `AuthorizationTest`, `UdtReminderJobTest` (idempotencja)
+- [x] `AuthorizationTest`, `UdtReminderJobTest` (idempotencja)
+- [x] Warstwa HTTP i bezpieczeństwo: `RequestTest`, `MiddlewarePipelineTest`, `SecurityHeadersMiddlewareTest`, `ErrorResponderTest`, `ViewTest` (XSS), `EnvTest`, `UniqueViolationTest`
+- [x] Pokrycie kodu: pcov w obrazie dev, `composer test:coverage` (raport HTML w `var/coverage/`)
 - [x] `composer test` → `docker compose exec app composer test`. Polecenie w README
 
 ### Etap 14: Bezpieczeństwo, Security Bingo `[K27]`

@@ -412,9 +412,22 @@ Sprawdzenie składni wszystkich plików PHP:
 docker compose exec app composer lint
 ```
 
+Pokrycie kodu testami (rozszerzenie pcov jest tylko w obrazie dev). Podsumowanie pojawia się w terminalu, a raport HTML w `var/coverage/index.html`:
+
+```bash
+docker compose exec app composer test:coverage
+```
+
+Stan: **242 testy, 499 asercji**. Warstwy z logiką są pokryte w 85–100%: `Domain` (polityki, value objecty, enumy), `Service`, `Security`, `Router`, middleware, `Cron`, `Validation`, `Mail`, `ErrorResponder`. Łączny wynik to około 41% linii, bo testy jednostkowe celowo nie obejmują kontrolerów i repozytoriów `Pg*`. To cienkie warstwy, które tylko przekazują dane między HTTP, serwisami i SQL-em. Sprawdzaliśmy je ręcznie i żądaniami `curl` na działającym Dockerze. Zapytania SQL zabezpieczają też ograniczenia w samej bazie (`EXCLUDE`, `CHECK`, `UNIQUE`, klucze obce).
+
 | Obszar | Co sprawdzają testy |
 |---|---|
 | `RouterTest` | Trasa statyczna, parametr ścieżki, regex, 404, 405 z nagłówkiem `Allow`, grupy |
+| `RequestTest`, `MiddlewarePipelineTest` | Parametry query (tablice ignorowane), ciało JSON tylko z `Content-Type: application/json`, niepoprawny lub zbyt głęboki JSON → 400, normalizacja ścieżki, niezmienność obiektu żądania; kolejność middleware i przerwanie łańcucha |
+| `SecurityHeadersMiddlewareTest` | CSP bez `unsafe-inline` i `unsafe-eval`, nonce losowy dla każdego żądania (128 bitów), `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` |
+| `ErrorResponderTest` | Strona błędu w języku użytkownika, JSON dla `/api/*`, nagłówek `Allow` przy 405, błąd 500 bez szczegółów na produkcji (bez treści wyjątku i nazwy klasy), szczegóły zakodowane w HTML w trybie debug |
+| `ViewTest` | Kodowanie HTML (XSS) w `e()` i parametrach tłumaczeń, adresy z query stringiem, wersjonowanie plików, bezpieczny JSON z tekstami dla JS, formaty dat i liczb PL/EN, aktywna pozycja menu, odrzucanie nazw szablonów spoza `templates/` |
+| `EnvTest`, `UniqueViolationTest` | Wymagane zmienne środowiskowe i ich typy; zamiana naruszenia `UNIQUE` (SQLSTATE 23505) na błąd konkretnego pola formularza |
 | `IdParamTest` | Poprawne id oraz 0, liczby ujemne, litery, zera wiodące, wartości poza zakresem `bigint` (400) |
 | `CsrfTest`, `CsrfMiddlewareTest` | Token z formularza i z nagłówka, brak tokenu, zły token, regeneracja |
 | `SafeRedirectTest` | Ochrona przed open redirect |
